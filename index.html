@@ -2079,7 +2079,7 @@ let DB;
 try{DB=JSON.parse(localStorage.getItem('ns-agency-v2'))||null}catch(e){DB=null}
 if(!DB||!DB.people||DB.people.length<50){DB=JSON.parse(JSON.stringify(SEED));save()}
 function save(){try{localStorage.setItem('ns-agency-v2',JSON.stringify(DB))}catch(e){}}
-let API_URL=localStorage.getItem('ns-api-url')||'';
+let API_URL=localStorage.getItem('ns-api-url')||'https://script.google.com/macros/s/AKfycbyZmC-Hk6nqE7WjnFXYGzMoTxx9nMcFplU-tKg8blqFrhdjcxsw1pK-mdG19BtoYJjLRA/exec';
 let API_OK=false;
 async function apiLoad(){if(!API_URL)return false;try{const r=await fetch(API_URL+'?action=data');const j=await r.json();
  if(j.ok&&j.people){DB={people:j.people,shifts:j.shifts||[]};save();API_OK=true;render();toast('Đã đồng bộ '+DB.people.length+' nhân sự từ Sheet gốc');return true}}catch(e){} 
