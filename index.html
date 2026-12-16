@@ -95,6 +95,38 @@ pre{white-space:pre-wrap;background:var(--navy);color:#e8f0fe;border-radius:16px
  .day{min-height:78px;padding:6px}.ev{display:none}.day .cnt{float:none;display:inline-block;margin-left:4px}
  .form{grid-template-columns:1fr}.topbar h1{font-size:20px}
 }
+
+/* ===== Lịch đổi ca v3 ===== */
+.calwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:16px;align-items:start}
+.calcard{padding:22px}.daypanel{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto}
+.monthttl{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.monthttl small{display:block;font-size:13px;font-weight:600;color:var(--mut);letter-spacing:0;margin-top:3px}
+.navbtns{display:flex;gap:6px;align-items:center}
+.iconbtn{width:38px;height:38px;border-radius:11px;border:1.5px solid #d0d7e3;background:#fff;font-size:18px;cursor:pointer;color:var(--navy);transition:.15s}
+.iconbtn:hover{background:#f2f7ff;border-color:#b9cbe6}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 4px;font-size:12.5px;color:var(--mut);font-weight:600}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.cal{gap:6px;margin-top:10px}
+.dow{font-size:11px;padding:8px 0 2px}.dow.we{color:#b54708}
+.day{min-height:104px;border-radius:14px;padding:8px;border-color:#e9eef5;background:#fff;display:flex;flex-direction:column;gap:4px}
+.day.we{background:#fbfaf7}.day.out{background:#f8fafc}
+.day .top{display:flex;justify-content:space-between;align-items:center}
+.day .num{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:700;color:#344054}
+.day.today .num{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#231a00;box-shadow:0 4px 12px -4px rgba(245,179,1,.7)}
+.day.today{border-color:#f3d27a;background:#fffdf4;box-shadow:none}
+.day.sel{border-color:var(--navy);background:#f2f7ff;box-shadow:0 0 0 1px var(--navy),0 10px 22px -14px rgba(11,36,71,.45)}
+.day .cnt{background:var(--navy);color:#fff;font-size:11px;padding:1px 8px;border-radius:999px}
+.ev{display:flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 7px;border-radius:7px;line-height:1.35}
+.ev i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.ev b{font-weight:800}.ev span{overflow:hidden;text-overflow:ellipsis}
+.ev.more{background:#eef2f7;color:#475467;border-color:#e2e8f0;justify-content:center}
+.datedetail{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.datebox{width:62px;height:62px;border-radius:16px;background:linear-gradient(160deg,var(--navy2),var(--navy));color:#fff;display:grid;place-items:center;text-align:center;flex:none;box-shadow:0 12px 24px -12px rgba(11,36,71,.6)}
+.datebox b{font-size:24px;line-height:1}.datebox span{font-size:11px;opacity:.85;font-weight:700;letter-spacing:.06em}
+.empty{text-align:center;padding:34px 14px;color:var(--mut)}
+.empty .big{font-size:34px;display:block;margin-bottom:8px}
+@media(max-width:1100px){.calwrap{grid-template-columns:1fr}.daypanel{position:static;max-height:none}}
+@media(max-width:700px){.day{min-height:64px;padding:5px}.ev{display:none}.day .num{width:24px;height:24px;font-size:13px}.monthttl{font-size:21px}}
 </style>
 </head><body>
 <div class="layout">
@@ -2207,26 +2239,38 @@ function shiftCard(s){const i=DB.shifts.indexOf(s);return `<div class="shift"><d
  <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="editShift(${i})">Sửa sự kiện</button>
  <button class="btn danger" onclick="delShift(${i})">Xóa</button></div></div>`}
 function vDoiCa(){const y=calCursor.getFullYear(),m=calCursor.getMonth();
+ const isoL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7));
+ const monthEvs=DB.shifts.filter(x=>x.ngay&&+x.ngay.slice(0,4)===y&&+x.ngay.slice(5,7)===m+1&&(!calAgency||x.agency===calAgency));
  let cells='';for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);
-  const iso=d.toISOString().slice(0,10);
-  const evs=DB.shifts.filter(s=>s.ngay===iso&&(!calAgency||s.agency===calAgency));
-  cells+=`<button class="day ${d.getMonth()!==m?'out':''} ${iso===today.toISOString().slice(0,10)?'today':''} ${iso===selDay?'sel':''}" onclick="selDay='${iso}';render()">
-  <span class="num">${d.getDate()}</span>${evs.length?`<span class="cnt">${evs.length} đổi ca</span>`:''}
-  ${evs.slice(0,2).map(s=>`<div class="ev b-${s.agency.slice(-1).toLowerCase()}">${esc(s.gio)} ${esc(s.ten.split(' ').slice(-2).join(' '))}</div>`).join('')}
-  ${evs.length>2?`<div class="ev" style="background:#e2e8f0">+${evs.length-2} người nữa</div>`:''}</button>`}
- const dayEvs=DB.shifts.filter(s=>s.ngay===selDay&&(!calAgency||s.agency===calAgency));
- return `<div class="card"><div class="calhead"><h2 style="margin:0">Lịch đổi ca — Tháng ${m+1}/${y}</h2>
- <div class="row"><select onchange="calAgency=this.value;render()"><option value="">Tất cả agency</option>
- ${'ABCDEF'.split('').map(a=>`<option ${calAgency==='Agency '+a?'selected':''}>Agency ${a}</option>`).join('')}</select>
- <button class="btn ghost" onclick="calCursor=new Date(${y},${m-1},1);render()">‹ Tháng trước</button>
- <button class="btn ghost" onclick="calCursor=new Date(today.getFullYear(),today.getMonth(),1);selDay=today.toISOString().slice(0,10);render()">Hôm nay</button>
- <button class="btn ghost" onclick="calCursor=new Date(${y},${m+1},1);render()">Tháng sau ›</button>
- <button class="btn gold" onclick="editShift(-1)">+ Thêm đổi ca</button></div></div>
- <p class="muted">Bấm vào ô ngày để xem nhân sự đổi ca hôm đó kèm vé bay, khách sạn, xe đưa đón.</p>
- <div class="cal">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div></div>
- <div class="card"><h2>Ngày ${fmt(selDay)} — ${dayEvs.length} sự kiện đổi ca</h2>
- ${dayEvs.length?dayEvs.map(shiftCard).join(''):'<p class="muted">Ngày này chưa có ai đổi ca. Bấm “+ Thêm đổi ca” để tạo sự kiện.</p>'}</div>`}
+  const iso=isoL(d),we=d.getDay()===0||d.getDay()===6;
+  const evs=DB.shifts.filter(x=>x.ngay===iso&&(!calAgency||x.agency===calAgency)).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
+  cells+=`<button class="day ${d.getMonth()!==m?'out':''} ${we?'we':''} ${iso===isoL(today)?'today':''} ${iso===selDay?'sel':''}" onclick="selDay='${iso}';render()">
+  <span class="top"><span class="num">${d.getDate()}</span>${evs.length?`<span class="cnt">${evs.length}</span>`:''}</span>
+  ${evs.slice(0,3).map(x=>`<span class="ev b-${x.agency.slice(-1).toLowerCase()}"><i></i><b>${esc(x.gio)}</b><span>${esc(x.ten.split(' ').slice(-2).join(' '))}</span></span>`).join('')}
+  ${evs.length>3?`<span class="ev more">+${evs.length-3} người nữa</span>`:''}</button>`}
+ const dayEvs=DB.shifts.filter(x=>x.ngay===selDay&&(!calAgency||x.agency===calAgency)).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
+ const sd=new Date(selDay+'T00:00:00'),dowVN=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][sd.getDay()];
+ const dot={'A':'#2563eb','B':'#16a34a','C':'#d97706','D':'#e11d48','E':'#4f46e5','F':'#0d9488'};
+ return `<div class="calwrap">
+ <div class="card calcard" style="margin:0"><div class="calhead">
+  <div class="monthttl">Tháng ${m+1} <span style="color:var(--mut);font-weight:600">/ ${y}</span>
+  <small>${monthEvs.length} sự kiện đổi ca trong tháng${calAgency?' · '+esc(calAgency):' · 6 agency'} — bấm ô ngày để xem chi tiết</small></div>
+  <div class="row"><select onchange="calAgency=this.value;render()"><option value="">Tất cả agency</option>
+  ${'ABCDEF'.split('').map(a=>`<option ${calAgency==='Agency '+a?'selected':''}>Agency ${a}</option>`).join('')}</select>
+  <span class="navbtns"><button class="iconbtn" title="Tháng trước" onclick="calCursor=new Date(${y},${m-1},1);render()">‹</button>
+  <button class="btn ghost" onclick="calCursor=new Date(today.getFullYear(),today.getMonth(),1);selDay='${isoL(today)}';render()">Hôm nay</button>
+  <button class="iconbtn" title="Tháng sau" onclick="calCursor=new Date(${y},${m+1},1);render()">›</button></span>
+  <button class="btn gold" onclick="editShift(-1)">+ Thêm đổi ca</button></div></div>
+  <div class="legend">${'ABCDEF'.split('').map(a=>`<span><i style="background:${dot[a]}"></i>Agency ${a}</span>`).join('')}
+  <span><i style="background:var(--gold2)"></i>Hôm nay</span></div>
+  <div class="cal">${['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','CN'].map((d,i)=>`<div class="dow ${i>4?'we':''}">${d}</div>`).join('')}${cells}</div></div>
+ <div class="card daypanel" style="margin:0">
+  <div class="datedetail"><div class="datebox"><div><b>${sd.getDate()}</b><br><span>THÁNG ${sd.getMonth()+1}</span></div></div>
+  <div><h2 style="margin:0">${dowVN}, ${fmt(selDay)}</h2>
+  <p class="muted" style="margin:2px 0 0">${dayEvs.length?dayEvs.length+' nhân sự đổi ca — vé bay, khách sạn, xe đưa đón bên dưới':'Chưa có sự kiện đổi ca'}</p></div></div>
+  ${dayEvs.length?dayEvs.map(shiftCard).join(''):'<div class="empty"><span class="big">○</span>Ngày này chưa có ai đổi ca.<br><br><button class="btn gold" onclick="editShift(-1)">+ Thêm đổi ca cho ngày này</button></div>'}
+ </div></div>`}
 function vCanh(){const over=DB.people.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)<0);
  const soon=DB.people.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)>=0&&diff(p.deadline)<=1);
  const visa=DB.people.filter(p=>diff(p.hanVisa)>=0&&diff(p.hanVisa)<=30).sort((a,b)=>diff(a.hanVisa)-diff(b.hanVisa));
