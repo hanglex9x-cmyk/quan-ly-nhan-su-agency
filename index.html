@@ -2079,6 +2079,14 @@ let DB;
 try{DB=JSON.parse(localStorage.getItem('ns-agency-v2'))||null}catch(e){DB=null}
 if(!DB||!DB.people||DB.people.length<50){DB=JSON.parse(JSON.stringify(SEED));save()}
 function save(){try{localStorage.setItem('ns-agency-v2',JSON.stringify(DB))}catch(e){}}
+let API_URL=localStorage.getItem('ns-api-url')||'';
+let API_OK=false;
+async function apiLoad(){if(!API_URL)return false;try{const r=await fetch(API_URL+'?action=data');const j=await r.json();
+ if(j.ok&&j.people){DB={people:j.people,shifts:j.shifts||[]};save();API_OK=true;render();toast('Đã đồng bộ '+DB.people.length+' nhân sự từ Sheet gốc');return true}}catch(e){} 
+ toast('Chưa nối được Sheet gốc, đang dùng dữ liệu mẫu');return false}
+async function apiPost(payload){if(!API_URL||!API_OK)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+ const j=await r.json();if(j.ok&&j.people){DB={people:j.people,shifts:j.shifts||[]};save();render();toast('Đã ghi vào Sheet gốc')}}catch(e){toast('Ghi Sheet lỗi, dữ liệu đang lưu tạm trên máy này')}}
+function setApi(){const v=document.getElementById('apiUrl').value.trim();API_URL=v;localStorage.setItem('ns-api-url',v);API_OK=false;apiLoad()}
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=new Date();today.setHours(0,0,0,0);
 const dparse=s=>{if(!s)return null;const d=new Date(s+'T00:00:00');return isNaN(d)?null:d};
@@ -2174,7 +2182,12 @@ function vAgency(){return `<div class="card"><h2>Google Sheets — Master &amp; 
  <p><a class="btn" style="display:inline-block" href="${LINKS.master}" target="_blank" rel="noopener">Mở file Master</a></p>
  <div class="aggrid">${'ABCDEF'.split('').map(a=>`<div class="info"><b>Agency ${a}</b>${DB.people.filter(p=>p.agency==='Agency '+a).length} nhân sự mẫu<br>
  <a href="${LINKS[a]}" target="_blank" rel="noopener">Mở file nhập liệu Agency ${a}</a><br><span class="muted">Trạng thái: chờ cấp quyền email</span></div>`).join('')}</div></div>
- <div class="card"><h2>Dữ liệu test</h2><p class="muted">App đang có ${DB.people.length} nhân sự mẫu + ${DB.shifts.length} sự kiện đổi ca mẫu. Sửa/xóa trên app chỉ lưu ở trình duyệt này.</p>
+ <div class="card"><h2>Kết nối Sheet gốc (Apps Script)</h2>
+<p class="muted">Sheet là nguồn dữ liệu chính. Dán link Apps Script <b>/exec</b> gắn trên Master vào đây, app sẽ đọc 100 nhân sự + lịch đổi ca từ Sheet và ghi mọi thêm/sửa/xóa ngược về Sheet (nhân sự về đúng file agency, đổi ca vào DOI_CA). Chưa dán link thì app dùng dữ liệu mẫu 100 dòng trên máy này.</p>
+<div class="row"><input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(API_URL)}" style="flex:1;min-width:280px">
+<button class="btn gold" onclick="setApi()">Kết nối &amp; đồng bộ</button>
+<span class="badge ${API_OK?'st-xong':'st-chua'}">${API_OK?'Đã nối Sheet gốc':'Chưa nối — dữ liệu mẫu'}</span></div></div>
+<div class="card"><h2>Dữ liệu test</h2><p class="muted">App đang có ${DB.people.length} nhân sự mẫu + ${DB.shifts.length} sự kiện đổi ca mẫu. Sửa/xóa trên app chỉ lưu ở trình duyệt này.</p>
  <button class="btn ghost" onclick="resetData()">Khôi phục dữ liệu mẫu 100 dòng</button></div>`}
 function resetData(){DB=JSON.parse(JSON.stringify(SEED));save();render();toast('Đã khôi phục dữ liệu mẫu')}
 function field(label,name,val,type='text',full=false){return `<label class="${full?'full':''}">${label}<input name="${name}" type="${type}" value="${esc(val||'')}"></label>`}
@@ -2195,8 +2208,8 @@ function savePerson(e,i){e.preventDefault();const f=new FormData(e.target),o=Obj
  if(!o.ma)o.ma='NS-'+o.agency.slice(-1)+'-'+String(DB.people.length+1).padStart(3,'0');
  o.linkFile='';o.capNhat=today.toISOString().slice(0,10);
  if(i>=0)DB.people[i]={...DB.people[i],...o};else DB.people.unshift(o);
- save();closeModal();render();toast('Đã lưu nhân sự')}
-function delPerson(i){if(confirm('Xóa nhân sự '+DB.people[i].ten+'?')){DB.people.splice(i,1);save();render();toast('Đã xóa')}}
+ save();closeModal();render();toast('Đã lưu nhân sự');apiPost({action:'savePerson',person:o})}
+function delPerson(i){const p=DB.people[i];if(confirm('Xóa nhân sự '+p.ten+'?')){DB.people.splice(i,1);save();render();toast('Đã xóa');apiPost({action:'deletePerson',person:p})}}
 function editShift(i){const s=i>=0?DB.shifts[i]:{ngay:selDay,ten:DB.people[0]?.ten||'',agency:DB.people[0]?.agency||'Agency A',caCu:'Ca ngày',caMoi:'Ca đêm',gio:'18:00',veBay:'',khachSan:'',xe:'',ghiChu:''};
  openModal(`<h2>${i>=0?'Sửa':'Thêm'} sự kiện đổi ca</h2><form class="form" onsubmit="saveShift(event,${i})">
  ${field('Ngày đổi ca','ngay',s.ngay,'date')}${field('Giờ đổi ca','gio',s.gio,'time')}
@@ -2211,8 +2224,8 @@ function editShift(i){const s=i>=0?DB.shifts[i]:{ngay:selDay,ten:DB.people[0]?.t
  <div class="row full"><button class="btn gold" type="submit">Lưu sự kiện</button><button class="btn ghost" type="button" onclick="closeModal()">Hủy</button></div></form>`)}
 function saveShift(e,i){e.preventDefault();const o=Object.fromEntries(new FormData(e.target).entries());
  if(i>=0)DB.shifts[i]=o;else DB.shifts.push(o);
- DB.shifts.sort((a,b)=>a.ngay.localeCompare(b.ngay));selDay=o.ngay;save();closeModal();tab='doica';render();toast('Đã lưu sự kiện đổi ca')}
-function delShift(i){if(confirm('Xóa sự kiện đổi ca của '+DB.shifts[i].ten+'?')){DB.shifts.splice(i,1);save();render();toast('Đã xóa')}}
+ DB.shifts.sort((a,b)=>a.ngay.localeCompare(b.ngay));selDay=o.ngay;save();closeModal();tab='doica';render();toast('Đã lưu sự kiện đổi ca');apiPost({action:'saveShift',shift:o})}
+function delShift(i){const s=DB.shifts[i];if(confirm('Xóa sự kiện đổi ca của '+s.ten+'?')){DB.shifts.splice(i,1);save();render();toast('Đã xóa');apiPost({action:'deleteShift',shift:s})}}
 function render(){renderTabs();$('#view').innerHTML={tongquan:vTong,nhansu:vNhan,doica:vDoiCa,canhbao:vCanh,zalo:vZalo,agency:vAgency}[tab]()}
-render();
+render();apiLoad();
 </script></body></html>
