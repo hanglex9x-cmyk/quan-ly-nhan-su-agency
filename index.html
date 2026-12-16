@@ -135,6 +135,12 @@ pre{white-space:pre-wrap;background:var(--navy);color:#e8f0fe;border-radius:16px
 .day{min-width:0;overflow:hidden}
 .ev{min-width:0}.ev span{min-width:0}
 @media(max-width:1280px){.calwrap{grid-template-columns:1fr}.daypanel{position:static;max-height:none}}
+
+/* nới khung lịch, chip đọc rõ tên */
+.wrap{max-width:1440px}
+.calwrap{grid-template-columns:minmax(0,1.9fr) minmax(300px,.9fr)}
+.ev{font-size:11px;padding:3px 6px;gap:4px}
+@media(max-width:1180px){.calwrap{grid-template-columns:1fr}.daypanel{position:static;max-height:none}}
 </style>
 </head><body>
 <div class="layout">
@@ -2255,7 +2261,7 @@ function vDoiCa(){const y=calCursor.getFullYear(),m=calCursor.getMonth();
   const evs=DB.shifts.filter(x=>x.ngay===iso&&(!calAgency||x.agency===calAgency)).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
   cells+=`<button class="day ${d.getMonth()!==m?'out':''} ${we?'we':''} ${iso===isoL(today)?'today':''} ${iso===selDay?'sel':''}" onclick="selDay='${iso}';render()">
   <span class="top"><span class="num">${d.getDate()}</span>${evs.length?`<span class="cnt">${evs.length}</span>`:''}</span>
-  ${evs.slice(0,3).map(x=>`<span class="ev b-${x.agency.slice(-1).toLowerCase()}"><i></i><b>${esc(x.gio)}</b><span>${esc(x.ten.split(' ').slice(-2).join(' '))}</span></span>`).join('')}
+  ${evs.slice(0,3).map(x=>`<span class="ev b-${x.agency.slice(-1).toLowerCase()}"><i></i><b>${esc(x.gio)}</b><span>${esc(x.ten.split(' ').slice(-1)[0])}</span></span>`).join('')}
   ${evs.length>3?`<span class="ev more">+${evs.length-3} người nữa</span>`:''}</button>`}
  const dayEvs=DB.shifts.filter(x=>x.ngay===selDay&&(!calAgency||x.agency===calAgency)).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
  const sd=new Date(selDay+'T00:00:00'),dowVN=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][sd.getDay()];
