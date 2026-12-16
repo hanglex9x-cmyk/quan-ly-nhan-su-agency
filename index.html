@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý nhân sự Agency — Lịch đổi ca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#eef2f7;color:#16233a}
+a{color:#0b5ed7;text-decoration:none;font-weight:600}
+.top{background:linear-gradient(120deg,#0b2447,#123a6e 60%,#0e5a6d);color:#fff;padding:22px 20px 18px}
+.top h1{margin:0;font-size:26px;letter-spacing:-.02em}.top p{margin:6px 0 0;opacity:.88;font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-34px 0 16px;position:relative;z-index:2}
+.tab{border:0;background:#fff;padding:11px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(11,36,71,.14);color:#334155}
+.tab.on{background:#f5b301;color:#231a00}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(11,36,71,.07);border-top:4px solid #123a6e}
+.kpi b{font-size:30px;display:block}.kpi span{color:#64748b;font-size:13px;font-weight:600}
+.kpi.red{border-color:#dc2626}.kpi.amber{border-color:#f59e0b}.kpi.green{border-color:#16a34a}.kpi.teal{border-color:#0e7490}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(11,36,71,.07);margin:14px 0}
+.card h2{margin:0 0 12px;font-size:19px}.muted{color:#64748b;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;min-width:0}
+.btn{border:0;background:#123a6e;color:#fff;padding:10px 16px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.btn.gold{background:#f5b301;color:#231a00}.btn.ghost{background:#e2e8f0;color:#16233a}.btn.danger{background:#dc2626}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:9px 8px;border-bottom:1px solid #e8edf3;text-align:left;vertical-align:top}
+th{background:#0b2447;color:#fff;position:sticky;top:0;white-space:nowrap}
+.tblwrap{overflow:auto;max-height:620px;border-radius:12px;border:1px solid #e8edf3}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-a{background:#dbeafe;color:#1d4ed8}.b-b{background:#dcfce7;color:#15803d}.b-c{background:#fef3c7;color:#b45309}
+.b-d{background:#ffe4e6;color:#be123c}.b-e{background:#e0e7ff;color:#4338ca}.b-f{background:#ccfbf1;color:#0f766e}
+.st-chua{background:#fef3c7;color:#92400e}.st-dang{background:#dbeafe;color:#1d4ed8}.st-xong{background:#dcfce7;color:#15803d}.st-qua{background:#fee2e2;color:#b91c1c}
+.calhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}
+.dow{text-align:center;font-weight:800;color:#475569;font-size:13px;padding:4px}
+.day{min-height:104px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:13px;padding:8px;cursor:pointer;text-align:left;font:inherit;width:100%}
+.day:hover{border-color:#123a6e}.day.out{opacity:.38}.day.today{border-color:#f5b301;background:#fffbeb;box-shadow:inset 0 0 0 1.5px #f5b301}
+.day.sel{border-color:#123a6e;background:#eff6ff;box-shadow:inset 0 0 0 1.5px #123a6e}
+.day .num{font-weight:800;font-size:15px}.day .cnt{float:right;background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}
+.ev{font-size:11.5px;font-weight:700;border-radius:7px;padding:3px 6px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift{border:1.5px solid #e2e8f0;border-left:6px solid #123a6e;border-radius:14px;padding:14px;margin:10px 0;background:#fbfdff}
+.shift h3{margin:0 0 6px;font-size:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.info{background:#f1f5f9;border-radius:11px;padding:10px 12px;font-size:13.5px}.info b{display:block;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.alert{border-radius:12px;padding:12px 14px;margin:8px 0;font-size:14px}.alert.red{background:#fef2f2;border:1px solid #fecaca}.alert.amber{background:#fffbeb;border:1px solid #fde68a}
+.modal{position:fixed;inset:0;background:rgba(8,20,40,.55);display:none;align-items:flex-start;justify-content:center;padding:18px;z-index:50;overflow:auto}
+.modal.open{display:flex}.box{background:#fff;border-radius:18px;max-width:680px;width:100%;padding:20px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form label{font-size:13px;font-weight:700;color:#475569;display:flex;flex-direction:column;gap:5px}
+.form .full{grid-column:1/-1}pre{white-space:pre-wrap;background:#0b2447;color:#e8f0fe;border-radius:14px;padding:16px;font-family:inherit;line-height:1.55}
+.aggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#16233a;color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;display:none;z-index:99}
+@media(max-width:720px){.day{min-height:74px;padding:5px}.ev{display:none}.day .cnt{float:none;display:inline-block;margin-left:4px}.form{grid-template-columns:1fr}.top h1{font-size:21px}}
+</style></head><body>
+<header class="top"><div class="wrap" style="padding:0 0 26px"><h1>Quản lý nhân sự Agency</h1>
+<p>6 agency A–F · Lịch đổi ca · Vé bay / Khách sạn / Xe đưa đón · Cảnh báo deadline &amp; visa · Dữ liệu mẫu 100 dòng cho khách test</p></div></header>
+<main class="wrap">
+<nav class="tabs" id="tabs"></nav>
+<section id="view"></section>
+<p class="muted" style="text-align:center;margin:22px 0">Bản demo cho khách test — dữ liệu mẫu 100 nhân sự, sửa/xóa thoải mái trên trình duyệt này. Dữ liệu thật quản lý ở Google Sheets Master + file riêng từng agency.</p>
+</main>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const SEED={
+ "people": [
+  {
+   "ma": "NS-A-001",
+   "agency": "Agency A",
+   "ten": "Bùi Thanh Linh",
+   "passport": "P1000137",
+   "ngayDi": "2026-12-25",
+   "ngayVe": "2027-01-06",
+   "hanVisa": "2027-01-02",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-25",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-002",
+   "agency": "Agency A",
+   "ten": "Đinh Đức Uyên",
+   "passport": "P1000274",
+   "ngayDi": "2026-12-02",
+   "ngayVe": "2026-12-13",
+   "hanVisa": "2027-01-14",
+   "viec": "Làm visa",
+   "deadline": "2026-12-04",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-003",
+   "agency": "Agency A",
+   "ten": "Trần Thu Dũng",
+   "passport": "P1000411",
+   "ngayDi": "2026-12-16",
+   "ngayVe": "2026-12-21",
+   "hanVisa": "2026-12-26",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-14",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-004",
+   "agency": "Agency A",
+   "ten": "Đỗ Khánh Nam",
+   "passport": "P1000548",
+   "ngayDi": "2026-12-21",
+   "ngayVe": "2026-12-26",
+   "hanVisa": "2027-02-13",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-18",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-005",
+   "agency": "Agency A",
+   "ten": "Phan Văn Đạt",
+   "passport": "P1000685",
+   "ngayDi": "2026-12-11",
+   "ngayVe": "2026-12-28",
+   "hanVisa": "2027-01-06",
+   "viec": "Khác",
+   "deadline": "2026-12-11",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-006",
+   "agency": "Agency A",
+   "ten": "Lê Thanh Hân",
+   "passport": "P1000822",
+   "ngayDi": "2026-12-31",
+   "ngayVe": "2027-01-14",
+   "hanVisa": "2027-02-22",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-30",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-007",
+   "agency": "Agency A",
+   "ten": "Hồ Đức Quân",
+   "passport": "P1000959",
+   "ngayDi": "2026-12-18",
+   "ngayVe": "2026-12-29",
+   "hanVisa": "2027-01-27",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-18",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-008",
+   "agency": "Agency A",
+   "ten": "Võ Thu Lan",
+   "passport": "P1001096",
+   "ngayDi": "2027-01-04",
+   "ngayVe": "2027-01-19",
+   "hanVisa": "2026-12-25",
+   "viec": "Làm visa",
+   "deadline": "2027-01-01",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-009",
+   "agency": "Agency A",
+   "ten": "Phạm Khánh Huy",
+   "passport": "P1001233",
+   "ngayDi": "2026-12-20",
+   "ngayVe": "2026-12-26",
+   "hanVisa": "2027-01-16",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-18",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-010",
+   "agency": "Agency A",
+   "ten": "Ngô Văn Trang",
+   "passport": "P1001370",
+   "ngayDi": "2027-01-02",
+   "ngayVe": "2027-01-09",
+   "hanVisa": "2027-02-23",
+   "viec": "Gia hạn visa",
+   "deadline": "2027-01-02",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-011",
+   "agency": "Agency A",
+   "ten": "Tạ Thanh Bình",
+   "passport": "P1001507",
+   "ngayDi": "2026-12-06",
+   "ngayVe": "2026-12-13",
+   "hanVisa": "2027-03-18",
+   "viec": "Khác",
+   "deadline": "2026-12-06",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-012",
+   "agency": "Agency A",
+   "ten": "Hoàng Đức Long",
+   "passport": "P1001644",
+   "ngayDi": "2026-12-02",
+   "ngayVe": "2026-12-20",
+   "hanVisa": "2027-04-15",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-03",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-013",
+   "agency": "Agency A",
+   "ten": "Dương Thu Việt",
+   "passport": "P1001781",
+   "ngayDi": "2026-12-07",
+   "ngayVe": "2026-12-19",
+   "hanVisa": "2026-12-23",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-05",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-014",
+   "agency": "Agency A",
+   "ten": "Chu Khánh Hà",
+   "passport": "P1001918",
+   "ngayDi": "2026-12-27",
+   "ngayVe": "2027-01-06",
+   "hanVisa": "2026-12-21",
+   "viec": "Làm visa",
+   "deadline": "2026-12-29",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-015",
+   "agency": "Agency A",
+   "ten": "Vũ Văn Nga",
+   "passport": "P1002055",
+   "ngayDi": "2026-12-27",
+   "ngayVe": "2027-01-10",
+   "hanVisa": "2026-12-29",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-29",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-016",
+   "agency": "Agency A",
+   "ten": "Lý Thanh Giang",
+   "passport": "P1002192",
+   "ngayDi": "2026-12-06",
+   "ngayVe": "2026-12-14",
+   "hanVisa": "2026-12-22",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-03",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-A-017",
+   "agency": "Agency A",
+   "ten": "Lưu Đức Hiếu",
+   "passport": "P1002329",
+   "ngayDi": "2026-12-17",
+   "ngayVe": "2026-12-22",
+   "hanVisa": "2026-12-30",
+   "viec": "Khác",
+   "deadline": "2026-12-19",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-001",
+   "agency": "Agency B",
+   "ten": "Đặng Thu Sơn",
+   "passport": "P1002466",
+   "ngayDi": "2026-12-05",
+   "ngayVe": "2026-12-23",
+   "hanVisa": "2026-12-23",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-07",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-002",
+   "agency": "Agency B",
+   "ten": "Trịnh Khánh My",
+   "passport": "P1002603",
+   "ngayDi": "2026-12-18",
+   "ngayVe": "2026-12-26",
+   "hanVisa": "2026-12-23",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-19",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-003",
+   "agency": "Agency B",
+   "ten": "Nguyễn Văn Khanh",
+   "passport": "P1002740",
+   "ngayDi": "2026-12-17",
+   "ngayVe": "2026-12-23",
+   "hanVisa": "2027-04-08",
+   "viec": "Làm visa",
+   "deadline": "2026-12-17",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-004",
+   "agency": "Agency B",
+   "ten": "Bùi Thanh Tú",
+   "passport": "P1002877",
+   "ngayDi": "2026-12-28",
+   "ngayVe": "2027-01-02",
+   "hanVisa": "2027-03-16",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-27",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-005",
+   "agency": "Agency B",
+   "ten": "Đinh Đức Chi",
+   "passport": "P1003014",
+   "ngayDi": "2026-12-04",
+   "ngayVe": "2026-12-09",
+   "hanVisa": "2026-12-27",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-03",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-006",
+   "agency": "Agency B",
+   "ten": "Trần Thu Mai",
+   "passport": "P1003151",
+   "ngayDi": "2027-01-03",
+   "ngayVe": "2027-01-14",
+   "hanVisa": "2027-02-12",
+   "viec": "Khác",
+   "deadline": "2027-01-05",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-007",
+   "agency": "Agency B",
+   "ten": "Đỗ Khánh Yến",
+   "passport": "P1003288",
+   "ngayDi": "2026-12-08",
+   "ngayVe": "2026-12-17",
+   "hanVisa": "2026-12-21",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-08",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-008",
+   "agency": "Agency B",
+   "ten": "Phan Văn Hải",
+   "passport": "P1003425",
+   "ngayDi": "2026-12-17",
+   "ngayVe": "2026-12-24",
+   "hanVisa": "2027-02-01",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-18",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-009",
+   "agency": "Agency B",
+   "ten": "Lê Thanh Phúc",
+   "passport": "P1003562",
+   "ngayDi": "2026-12-16",
+   "ngayVe": "2026-12-27",
+   "hanVisa": "2027-03-03",
+   "viec": "Làm visa",
+   "deadline": "2026-12-14",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-010",
+   "agency": "Agency B",
+   "ten": "Hồ Đức Khoa",
+   "passport": "P1003699",
+   "ngayDi": "2026-12-28",
+   "ngayVe": "2027-01-05",
+   "hanVisa": "2027-03-11",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-27",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-011",
+   "agency": "Agency B",
+   "ten": "Võ Thu Hoa",
+   "passport": "P1003836",
+   "ngayDi": "2026-12-20",
+   "ngayVe": "2026-12-26",
+   "hanVisa": "2026-12-25",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-20",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-012",
+   "agency": "Agency B",
+   "ten": "Phạm Khánh Thảo",
+   "passport": "P1003973",
+   "ngayDi": "2026-12-17",
+   "ngayVe": "2026-12-30",
+   "hanVisa": "2026-12-24",
+   "viec": "Khác",
+   "deadline": "2026-12-17",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-013",
+   "agency": "Agency B",
+   "ten": "Ngô Văn An",
+   "passport": "P1004110",
+   "ngayDi": "2027-01-03",
+   "ngayVe": "2027-01-10",
+   "hanVisa": "2026-12-22",
+   "viec": "Đón sân bay",
+   "deadline": "2027-01-05",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-014",
+   "agency": "Agency B",
+   "ten": "Tạ Thanh Linh",
+   "passport": "P1004247",
+   "ngayDi": "2026-12-08",
+   "ngayVe": "2026-12-24",
+   "hanVisa": "2027-02-25",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-05",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-015",
+   "agency": "Agency B",
+   "ten": "Hoàng Đức Uyên",
+   "passport": "P1004384",
+   "ngayDi": "2027-01-02",
+   "ngayVe": "2027-01-18",
+   "hanVisa": "2027-01-22",
+   "viec": "Làm visa",
+   "deadline": "2027-01-03",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-016",
+   "agency": "Agency B",
+   "ten": "Dương Thu Dũng",
+   "passport": "P1004521",
+   "ngayDi": "2026-12-12",
+   "ngayVe": "2026-12-18",
+   "hanVisa": "2027-03-03",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-12",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-B-017",
+   "agency": "Agency B",
+   "ten": "Chu Khánh Nam",
+   "passport": "P1004658",
+   "ngayDi": "2026-12-06",
+   "ngayVe": "2026-12-14",
+   "hanVisa": "2026-12-24",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-03",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-001",
+   "agency": "Agency C",
+   "ten": "Vũ Văn Đạt",
+   "passport": "P1004795",
+   "ngayDi": "2026-12-02",
+   "ngayVe": "2026-12-10",
+   "hanVisa": "2026-12-30",
+   "viec": "Khác",
+   "deadline": "2026-11-30",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-002",
+   "agency": "Agency C",
+   "ten": "Lý Thanh Hân",
+   "passport": "P1004932",
+   "ngayDi": "2026-12-05",
+   "ngayVe": "2026-12-14",
+   "hanVisa": "2027-04-07",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-07",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-003",
+   "agency": "Agency C",
+   "ten": "Lưu Đức Quân",
+   "passport": "P1005069",
+   "ngayDi": "2026-12-05",
+   "ngayVe": "2026-12-12",
+   "hanVisa": "2027-01-08",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-06",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-004",
+   "agency": "Agency C",
+   "ten": "Đặng Thu Lan",
+   "passport": "P1005206",
+   "ngayDi": "2027-01-05",
+   "ngayVe": "2027-01-20",
+   "hanVisa": "2026-12-25",
+   "viec": "Làm visa",
+   "deadline": "2027-01-02",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-005",
+   "agency": "Agency C",
+   "ten": "Trịnh Khánh Huy",
+   "passport": "P1005343",
+   "ngayDi": "2027-01-03",
+   "ngayVe": "2027-01-11",
+   "hanVisa": "2027-03-31",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2027-01-01",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-006",
+   "agency": "Agency C",
+   "ten": "Nguyễn Văn Trang",
+   "passport": "P1005480",
+   "ngayDi": "2026-12-31",
+   "ngayVe": "2027-01-16",
+   "hanVisa": "2027-01-09",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-28",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-007",
+   "agency": "Agency C",
+   "ten": "Bùi Thanh Bình",
+   "passport": "P1005617",
+   "ngayDi": "2026-12-07",
+   "ngayVe": "2026-12-17",
+   "hanVisa": "2026-12-31",
+   "viec": "Khác",
+   "deadline": "2026-12-04",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-008",
+   "agency": "Agency C",
+   "ten": "Đinh Đức Long",
+   "passport": "P1005754",
+   "ngayDi": "2026-12-11",
+   "ngayVe": "2026-12-16",
+   "hanVisa": "2026-12-22",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-09",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-009",
+   "agency": "Agency C",
+   "ten": "Trần Thu Việt",
+   "passport": "P1005891",
+   "ngayDi": "2026-12-24",
+   "ngayVe": "2027-01-01",
+   "hanVisa": "2027-01-05",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-21",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-010",
+   "agency": "Agency C",
+   "ten": "Đỗ Khánh Hà",
+   "passport": "P1006028",
+   "ngayDi": "2026-12-31",
+   "ngayVe": "2027-01-06",
+   "hanVisa": "2027-01-15",
+   "viec": "Làm visa",
+   "deadline": "2026-12-29",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-011",
+   "agency": "Agency C",
+   "ten": "Phan Văn Nga",
+   "passport": "P1006165",
+   "ngayDi": "2026-12-12",
+   "ngayVe": "2026-12-29",
+   "hanVisa": "2027-03-10",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-09",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-012",
+   "agency": "Agency C",
+   "ten": "Lê Thanh Giang",
+   "passport": "P1006302",
+   "ngayDi": "2026-12-27",
+   "ngayVe": "2027-01-07",
+   "hanVisa": "2027-01-31",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-28",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-013",
+   "agency": "Agency C",
+   "ten": "Hồ Đức Hiếu",
+   "passport": "P1006439",
+   "ngayDi": "2026-12-14",
+   "ngayVe": "2026-12-24",
+   "hanVisa": "2027-03-13",
+   "viec": "Khác",
+   "deadline": "2026-12-11",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-014",
+   "agency": "Agency C",
+   "ten": "Võ Thu Sơn",
+   "passport": "P1006576",
+   "ngayDi": "2026-12-24",
+   "ngayVe": "2027-01-01",
+   "hanVisa": "2027-01-26",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-24",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-015",
+   "agency": "Agency C",
+   "ten": "Phạm Khánh My",
+   "passport": "P1006713",
+   "ngayDi": "2026-12-05",
+   "ngayVe": "2026-12-19",
+   "hanVisa": "2026-12-31",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-04",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-016",
+   "agency": "Agency C",
+   "ten": "Ngô Văn Khanh",
+   "passport": "P1006850",
+   "ngayDi": "2026-12-04",
+   "ngayVe": "2026-12-17",
+   "hanVisa": "2026-12-21",
+   "viec": "Làm visa",
+   "deadline": "2026-12-02",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-C-017",
+   "agency": "Agency C",
+   "ten": "Tạ Thanh Tú",
+   "passport": "P1006987",
+   "ngayDi": "2026-12-28",
+   "ngayVe": "2027-01-05",
+   "hanVisa": "2026-12-28",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-28",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-001",
+   "agency": "Agency D",
+   "ten": "Hoàng Đức Chi",
+   "passport": "P1007124",
+   "ngayDi": "2026-12-04",
+   "ngayVe": "2026-12-22",
+   "hanVisa": "2026-12-28",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-01",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-002",
+   "agency": "Agency D",
+   "ten": "Dương Thu Mai",
+   "passport": "P1007261",
+   "ngayDi": "2026-12-11",
+   "ngayVe": "2026-12-16",
+   "hanVisa": "2026-12-31",
+   "viec": "Khác",
+   "deadline": "2026-12-10",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-003",
+   "agency": "Agency D",
+   "ten": "Chu Khánh Yến",
+   "passport": "P1007398",
+   "ngayDi": "2026-12-28",
+   "ngayVe": "2027-01-15",
+   "hanVisa": "2026-12-22",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-29",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-004",
+   "agency": "Agency D",
+   "ten": "Vũ Văn Hải",
+   "passport": "P1007535",
+   "ngayDi": "2026-12-02",
+   "ngayVe": "2026-12-09",
+   "hanVisa": "2026-12-28",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-03",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-005",
+   "agency": "Agency D",
+   "ten": "Lý Thanh Phúc",
+   "passport": "P1007672",
+   "ngayDi": "2027-01-05",
+   "ngayVe": "2027-01-14",
+   "hanVisa": "2027-02-03",
+   "viec": "Làm visa",
+   "deadline": "2027-01-04",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-006",
+   "agency": "Agency D",
+   "ten": "Lưu Đức Khoa",
+   "passport": "P1007809",
+   "ngayDi": "2026-12-28",
+   "ngayVe": "2027-01-10",
+   "hanVisa": "2026-12-23",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-25",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-007",
+   "agency": "Agency D",
+   "ten": "Đặng Thu Hoa",
+   "passport": "P1007946",
+   "ngayDi": "2026-12-21",
+   "ngayVe": "2026-12-30",
+   "hanVisa": "2026-12-28",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-20",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-008",
+   "agency": "Agency D",
+   "ten": "Trịnh Khánh Thảo",
+   "passport": "P1008083",
+   "ngayDi": "2026-12-06",
+   "ngayVe": "2026-12-24",
+   "hanVisa": "2027-04-06",
+   "viec": "Khác",
+   "deadline": "2026-12-05",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-009",
+   "agency": "Agency D",
+   "ten": "Nguyễn Văn An",
+   "passport": "P1008220",
+   "ngayDi": "2027-01-01",
+   "ngayVe": "2027-01-06",
+   "hanVisa": "2027-01-30",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-31",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-010",
+   "agency": "Agency D",
+   "ten": "Bùi Thanh Linh",
+   "passport": "P1008357",
+   "ngayDi": "2026-12-30",
+   "ngayVe": "2027-01-08",
+   "hanVisa": "2027-01-13",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-30",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-011",
+   "agency": "Agency D",
+   "ten": "Đinh Đức Uyên",
+   "passport": "P1008494",
+   "ngayDi": "2026-12-02",
+   "ngayVe": "2026-12-18",
+   "hanVisa": "2026-12-24",
+   "viec": "Làm visa",
+   "deadline": "2026-12-03",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-012",
+   "agency": "Agency D",
+   "ten": "Trần Thu Dũng",
+   "passport": "P1008631",
+   "ngayDi": "2026-12-16",
+   "ngayVe": "2026-12-26",
+   "hanVisa": "2026-12-22",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-15",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-013",
+   "agency": "Agency D",
+   "ten": "Đỗ Khánh Nam",
+   "passport": "P1008768",
+   "ngayDi": "2026-12-02",
+   "ngayVe": "2026-12-12",
+   "hanVisa": "2026-12-27",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-01",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-014",
+   "agency": "Agency D",
+   "ten": "Phan Văn Đạt",
+   "passport": "P1008905",
+   "ngayDi": "2026-12-25",
+   "ngayVe": "2027-01-11",
+   "hanVisa": "2026-12-24",
+   "viec": "Khác",
+   "deadline": "2026-12-27",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-015",
+   "agency": "Agency D",
+   "ten": "Lê Thanh Hân",
+   "passport": "P1009042",
+   "ngayDi": "2027-01-04",
+   "ngayVe": "2027-01-09",
+   "hanVisa": "2027-01-04",
+   "viec": "Đón sân bay",
+   "deadline": "2027-01-06",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-016",
+   "agency": "Agency D",
+   "ten": "Hồ Đức Quân",
+   "passport": "P1009179",
+   "ngayDi": "2026-12-03",
+   "ngayVe": "2026-12-16",
+   "hanVisa": "2026-12-21",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-11-30",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-D-017",
+   "agency": "Agency D",
+   "ten": "Võ Thu Lan",
+   "passport": "P1009316",
+   "ngayDi": "2027-01-02",
+   "ngayVe": "2027-01-14",
+   "hanVisa": "2026-12-29",
+   "viec": "Làm visa",
+   "deadline": "2027-01-04",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-001",
+   "agency": "Agency E",
+   "ten": "Phạm Khánh Huy",
+   "passport": "P1009453",
+   "ngayDi": "2026-12-18",
+   "ngayVe": "2027-01-02",
+   "hanVisa": "2027-01-31",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-19",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-002",
+   "agency": "Agency E",
+   "ten": "Ngô Văn Trang",
+   "passport": "P1009590",
+   "ngayDi": "2027-01-01",
+   "ngayVe": "2027-01-12",
+   "hanVisa": "2027-04-03",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-30",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-003",
+   "agency": "Agency E",
+   "ten": "Tạ Thanh Bình",
+   "passport": "P1009727",
+   "ngayDi": "2026-12-16",
+   "ngayVe": "2026-12-31",
+   "hanVisa": "2026-12-27",
+   "viec": "Khác",
+   "deadline": "2026-12-15",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-004",
+   "agency": "Agency E",
+   "ten": "Hoàng Đức Long",
+   "passport": "P1009864",
+   "ngayDi": "2026-12-06",
+   "ngayVe": "2026-12-13",
+   "hanVisa": "2026-12-18",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-08",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-005",
+   "agency": "Agency E",
+   "ten": "Dương Thu Việt",
+   "passport": "P1010001",
+   "ngayDi": "2026-12-28",
+   "ngayVe": "2027-01-03",
+   "hanVisa": "2027-02-18",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-27",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-006",
+   "agency": "Agency E",
+   "ten": "Chu Khánh Hà",
+   "passport": "P1010138",
+   "ngayDi": "2026-12-22",
+   "ngayVe": "2027-01-08",
+   "hanVisa": "2026-12-30",
+   "viec": "Làm visa",
+   "deadline": "2026-12-22",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-007",
+   "agency": "Agency E",
+   "ten": "Vũ Văn Nga",
+   "passport": "P1010275",
+   "ngayDi": "2026-12-03",
+   "ngayVe": "2026-12-16",
+   "hanVisa": "2027-03-01",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-04",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-008",
+   "agency": "Agency E",
+   "ten": "Lý Thanh Giang",
+   "passport": "P1010412",
+   "ngayDi": "2026-12-28",
+   "ngayVe": "2027-01-10",
+   "hanVisa": "2026-12-22",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-26",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-009",
+   "agency": "Agency E",
+   "ten": "Lưu Đức Hiếu",
+   "passport": "P1010549",
+   "ngayDi": "2026-12-17",
+   "ngayVe": "2026-12-30",
+   "hanVisa": "2026-12-25",
+   "viec": "Khác",
+   "deadline": "2026-12-15",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-010",
+   "agency": "Agency E",
+   "ten": "Đặng Thu Sơn",
+   "passport": "P1010686",
+   "ngayDi": "2026-12-18",
+   "ngayVe": "2026-12-26",
+   "hanVisa": "2027-03-19",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-16",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-011",
+   "agency": "Agency E",
+   "ten": "Trịnh Khánh My",
+   "passport": "P1010823",
+   "ngayDi": "2026-12-17",
+   "ngayVe": "2026-12-27",
+   "hanVisa": "2027-03-10",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-19",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-012",
+   "agency": "Agency E",
+   "ten": "Nguyễn Văn Khanh",
+   "passport": "P1010960",
+   "ngayDi": "2026-12-23",
+   "ngayVe": "2026-12-31",
+   "hanVisa": "2026-12-27",
+   "viec": "Làm visa",
+   "deadline": "2026-12-23",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-013",
+   "agency": "Agency E",
+   "ten": "Bùi Thanh Tú",
+   "passport": "P1011097",
+   "ngayDi": "2026-12-02",
+   "ngayVe": "2026-12-20",
+   "hanVisa": "2027-04-06",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-04",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-014",
+   "agency": "Agency E",
+   "ten": "Đinh Đức Chi",
+   "passport": "P1011234",
+   "ngayDi": "2026-12-11",
+   "ngayVe": "2026-12-16",
+   "hanVisa": "2026-12-30",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-09",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-015",
+   "agency": "Agency E",
+   "ten": "Trần Thu Mai",
+   "passport": "P1011371",
+   "ngayDi": "2026-12-03",
+   "ngayVe": "2026-12-17",
+   "hanVisa": "2026-12-24",
+   "viec": "Khác",
+   "deadline": "2026-12-01",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-E-016",
+   "agency": "Agency E",
+   "ten": "Đỗ Khánh Yến",
+   "passport": "P1011508",
+   "ngayDi": "2026-12-27",
+   "ngayVe": "2027-01-05",
+   "hanVisa": "2027-03-15",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-29",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-001",
+   "agency": "Agency F",
+   "ten": "Phan Văn Hải",
+   "passport": "P1011645",
+   "ngayDi": "2026-12-21",
+   "ngayVe": "2026-12-31",
+   "hanVisa": "2027-01-09",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-18",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-002",
+   "agency": "Agency F",
+   "ten": "Lê Thanh Phúc",
+   "passport": "P1011782",
+   "ngayDi": "2027-01-04",
+   "ngayVe": "2027-01-13",
+   "hanVisa": "2027-02-17",
+   "viec": "Làm visa",
+   "deadline": "2027-01-01",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-003",
+   "agency": "Agency F",
+   "ten": "Hồ Đức Khoa",
+   "passport": "P1011919",
+   "ngayDi": "2026-12-17",
+   "ngayVe": "2026-12-23",
+   "hanVisa": "2026-12-25",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-15",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-004",
+   "agency": "Agency F",
+   "ten": "Võ Thu Hoa",
+   "passport": "P1012056",
+   "ngayDi": "2026-12-19",
+   "ngayVe": "2026-12-30",
+   "hanVisa": "2026-12-25",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-16",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-005",
+   "agency": "Agency F",
+   "ten": "Phạm Khánh Thảo",
+   "passport": "P1012193",
+   "ngayDi": "2026-12-24",
+   "ngayVe": "2027-01-04",
+   "hanVisa": "2026-12-18",
+   "viec": "Khác",
+   "deadline": "2026-12-26",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-006",
+   "agency": "Agency F",
+   "ten": "Ngô Văn An",
+   "passport": "P1012330",
+   "ngayDi": "2026-12-22",
+   "ngayVe": "2027-01-01",
+   "hanVisa": "2027-03-11",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-20",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-007",
+   "agency": "Agency F",
+   "ten": "Tạ Thanh Linh",
+   "passport": "P1012467",
+   "ngayDi": "2026-12-09",
+   "ngayVe": "2026-12-17",
+   "hanVisa": "2027-01-06",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-12-10",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-008",
+   "agency": "Agency F",
+   "ten": "Hoàng Đức Uyên",
+   "passport": "P1012604",
+   "ngayDi": "2026-12-10",
+   "ngayVe": "2026-12-28",
+   "hanVisa": "2026-12-23",
+   "viec": "Làm visa",
+   "deadline": "2026-12-11",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-009",
+   "agency": "Agency F",
+   "ten": "Dương Thu Dũng",
+   "passport": "P1012741",
+   "ngayDi": "2026-12-10",
+   "ngayVe": "2026-12-18",
+   "hanVisa": "2026-12-24",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-12",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-010",
+   "agency": "Agency F",
+   "ten": "Chu Khánh Nam",
+   "passport": "P1012878",
+   "ngayDi": "2026-12-31",
+   "ngayVe": "2027-01-13",
+   "hanVisa": "2027-02-11",
+   "viec": "Gia hạn visa",
+   "deadline": "2027-01-01",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-011",
+   "agency": "Agency F",
+   "ten": "Vũ Văn Đạt",
+   "passport": "P1013015",
+   "ngayDi": "2026-12-20",
+   "ngayVe": "2026-12-25",
+   "hanVisa": "2027-02-14",
+   "viec": "Khác",
+   "deadline": "2026-12-21",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-012",
+   "agency": "Agency F",
+   "ten": "Lý Thanh Hân",
+   "passport": "P1013152",
+   "ngayDi": "2026-12-20",
+   "ngayVe": "2026-12-28",
+   "hanVisa": "2026-12-21",
+   "viec": "Đón sân bay",
+   "deadline": "2026-12-17",
+   "trangThai": "Đang làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-013",
+   "agency": "Agency F",
+   "ten": "Lưu Đức Quân",
+   "passport": "P1013289",
+   "ngayDi": "2026-12-02",
+   "ngayVe": "2026-12-08",
+   "hanVisa": "2027-01-08",
+   "viec": "Đặt khách sạn",
+   "deadline": "2026-11-30",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-014",
+   "agency": "Agency F",
+   "ten": "Đặng Thu Lan",
+   "passport": "P1013426",
+   "ngayDi": "2026-12-04",
+   "ngayVe": "2026-12-15",
+   "hanVisa": "2026-12-31",
+   "viec": "Làm visa",
+   "deadline": "2026-12-05",
+   "trangThai": "Hoàn thành",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-015",
+   "agency": "Agency F",
+   "ten": "Trịnh Khánh Huy",
+   "passport": "P1013563",
+   "ngayDi": "2026-12-12",
+   "ngayVe": "2026-12-19",
+   "hanVisa": "2026-12-26",
+   "viec": "Đặt vé máy bay",
+   "deadline": "2026-12-13",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  },
+  {
+   "ma": "NS-F-016",
+   "agency": "Agency F",
+   "ten": "Nguyễn Văn Trang",
+   "passport": "P1013700",
+   "ngayDi": "2026-12-27",
+   "ngayVe": "2027-01-13",
+   "hanVisa": "2026-12-27",
+   "viec": "Gia hạn visa",
+   "deadline": "2026-12-25",
+   "trangThai": "Chưa làm",
+   "ghiChu": "Dữ liệu mẫu cho khách test",
+   "linkFile": "",
+   "capNhat": "2026-12-16"
+  }
+ ],
+ "shifts": [
+  {
+   "ngay": "2026-12-10",
+   "ten": "Võ Thu Lan",
+   "agency": "Agency D",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca chiều",
+   "gio": "14:00",
+   "veBay": "QH 104 · 19:45 · HAN → SGN · Mã QWE456",
+   "khachSan": "Khách sạn Rex · Check-out 12:00 · Phòng 305",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-12",
+   "ten": "Chu Khánh Yến",
+   "agency": "Agency D",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-12",
+   "ten": "Lê Thanh Phúc",
+   "agency": "Agency F",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-13",
+   "ten": "Đặng Thu Sơn",
+   "agency": "Agency B",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca chiều",
+   "gio": "14:00",
+   "veBay": "QH 104 · 19:45 · HAN → SGN · Mã QWE456",
+   "khachSan": "Khách sạn Rex · Check-out 12:00 · Phòng 305",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-13",
+   "ten": "Lê Thanh Hân",
+   "agency": "Agency D",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-14",
+   "ten": "Hoàng Đức Long",
+   "agency": "Agency A",
+   "caCu": "Ca sáng",
+   "caMoi": "Ca chiều",
+   "gio": "22:00",
+   "veBay": "",
+   "khachSan": "",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-14",
+   "ten": "Võ Thu Hoa",
+   "agency": "Agency B",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca chiều",
+   "gio": "14:00",
+   "veBay": "QH 104 · 19:45 · HAN → SGN · Mã QWE456",
+   "khachSan": "Khách sạn Rex · Check-out 12:00 · Phòng 305",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-15",
+   "ten": "Lê Thanh Giang",
+   "agency": "Agency C",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-16",
+   "ten": "Võ Thu Sơn",
+   "agency": "Agency C",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca chiều",
+   "gio": "14:00",
+   "veBay": "QH 104 · 19:45 · HAN → SGN · Mã QWE456",
+   "khachSan": "Khách sạn Rex · Check-out 12:00 · Phòng 305",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-17",
+   "ten": "Hoàng Đức Uyên",
+   "agency": "Agency B",
+   "caCu": "Ca sáng",
+   "caMoi": "Ca chiều",
+   "gio": "22:00",
+   "veBay": "",
+   "khachSan": "",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-17",
+   "ten": "Chu Khánh Hà",
+   "agency": "Agency E",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-19",
+   "ten": "Lê Thanh Hân",
+   "agency": "Agency A",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-20",
+   "ten": "Nguyễn Văn Khanh",
+   "agency": "Agency E",
+   "caCu": "Ca chiều",
+   "caMoi": "Ca đêm",
+   "gio": "18:00",
+   "veBay": "VN 726 · 06:10 · DAD → SGN · Mã RTY321",
+   "khachSan": "Khách sạn Vinpearl · Check-in 14:00 · Phòng 1502",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-21",
+   "ten": "Chu Khánh Hà",
+   "agency": "Agency A",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-21",
+   "ten": "Lê Thanh Phúc",
+   "agency": "Agency B",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-21",
+   "ten": "Đinh Đức Chi",
+   "agency": "Agency E",
+   "caCu": "Ca sáng",
+   "caMoi": "Ca chiều",
+   "gio": "22:00",
+   "veBay": "",
+   "khachSan": "",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-22",
+   "ten": "Đinh Đức Chi",
+   "agency": "Agency B",
+   "caCu": "Ca sáng",
+   "caMoi": "Ca chiều",
+   "gio": "22:00",
+   "veBay": "",
+   "khachSan": "",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-22",
+   "ten": "Ngô Văn An",
+   "agency": "Agency B",
+   "caCu": "Ca chiều",
+   "caMoi": "Ca đêm",
+   "gio": "18:00",
+   "veBay": "VN 726 · 06:10 · DAD → SGN · Mã RTY321",
+   "khachSan": "Khách sạn Vinpearl · Check-in 14:00 · Phòng 1502",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-22",
+   "ten": "Nguyễn Văn An",
+   "agency": "Agency D",
+   "caCu": "Ca chiều",
+   "caMoi": "Ca đêm",
+   "gio": "18:00",
+   "veBay": "VN 726 · 06:10 · DAD → SGN · Mã RTY321",
+   "khachSan": "Khách sạn Vinpearl · Check-in 14:00 · Phòng 1502",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-23",
+   "ten": "Võ Thu Lan",
+   "agency": "Agency A",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca chiều",
+   "gio": "14:00",
+   "veBay": "QH 104 · 19:45 · HAN → SGN · Mã QWE456",
+   "khachSan": "Khách sạn Rex · Check-out 12:00 · Phòng 305",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-23",
+   "ten": "Nguyễn Văn Khanh",
+   "agency": "Agency B",
+   "caCu": "Ca chiều",
+   "caMoi": "Ca đêm",
+   "gio": "18:00",
+   "veBay": "VN 726 · 06:10 · DAD → SGN · Mã RTY321",
+   "khachSan": "Khách sạn Vinpearl · Check-in 14:00 · Phòng 1502",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-23",
+   "ten": "Chu Khánh Nam",
+   "agency": "Agency B",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-23",
+   "ten": "Đặng Thu Lan",
+   "agency": "Agency C",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca chiều",
+   "gio": "14:00",
+   "veBay": "QH 104 · 19:45 · HAN → SGN · Mã QWE456",
+   "khachSan": "Khách sạn Rex · Check-out 12:00 · Phòng 305",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-23",
+   "ten": "Ngô Văn Khanh",
+   "agency": "Agency C",
+   "caCu": "Ca chiều",
+   "caMoi": "Ca đêm",
+   "gio": "18:00",
+   "veBay": "VN 726 · 06:10 · DAD → SGN · Mã RTY321",
+   "khachSan": "Khách sạn Vinpearl · Check-in 14:00 · Phòng 1502",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-23",
+   "ten": "Đỗ Khánh Nam",
+   "agency": "Agency D",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-24",
+   "ten": "Lý Thanh Giang",
+   "agency": "Agency E",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-24",
+   "ten": "Đỗ Khánh Yến",
+   "agency": "Agency E",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-25",
+   "ten": "Đỗ Khánh Yến",
+   "agency": "Agency B",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-26",
+   "ten": "Ngô Văn Trang",
+   "agency": "Agency E",
+   "caCu": "Ca chiều",
+   "caMoi": "Ca đêm",
+   "gio": "18:00",
+   "veBay": "VN 726 · 06:10 · DAD → SGN · Mã RTY321",
+   "khachSan": "Khách sạn Vinpearl · Check-in 14:00 · Phòng 1502",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-27",
+   "ten": "Đỗ Khánh Nam",
+   "agency": "Agency A",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-27",
+   "ten": "Hoàng Đức Chi",
+   "agency": "Agency D",
+   "caCu": "Ca sáng",
+   "caMoi": "Ca chiều",
+   "gio": "22:00",
+   "veBay": "",
+   "khachSan": "",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-27",
+   "ten": "Đinh Đức Uyên",
+   "agency": "Agency D",
+   "caCu": "Ca sáng",
+   "caMoi": "Ca chiều",
+   "gio": "22:00",
+   "veBay": "",
+   "khachSan": "",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-28",
+   "ten": "Lý Thanh Hân",
+   "agency": "Agency C",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-28",
+   "ten": "Nguyễn Văn Trang",
+   "agency": "Agency C",
+   "caCu": "Ca chiều",
+   "caMoi": "Ca đêm",
+   "gio": "18:00",
+   "veBay": "VN 726 · 06:10 · DAD → SGN · Mã RTY321",
+   "khachSan": "Khách sạn Vinpearl · Check-in 14:00 · Phòng 1502",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-29",
+   "ten": "Đặng Thu Hoa",
+   "agency": "Agency D",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca chiều",
+   "gio": "14:00",
+   "veBay": "QH 104 · 19:45 · HAN → SGN · Mã QWE456",
+   "khachSan": "Khách sạn Rex · Check-out 12:00 · Phòng 305",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-29",
+   "ten": "Hoàng Đức Long",
+   "agency": "Agency E",
+   "caCu": "Ca sáng",
+   "caMoi": "Ca chiều",
+   "gio": "22:00",
+   "veBay": "",
+   "khachSan": "",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-30",
+   "ten": "Đỗ Khánh Hà",
+   "agency": "Agency C",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca đêm",
+   "gio": "06:00",
+   "veBay": "VN 210 · 08:35 · SGN → HAN · Mã ABC123",
+   "khachSan": "Khách sạn Mường Thanh · Check-in 14:00 · Phòng 1205",
+   "xe": "Xe 7 chỗ · 51A-123.45 · Tài xế Anh Tuấn 0901 234 567 · Đón 07:30 tại sân bay",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2026-12-31",
+   "ten": "Đặng Thu Sơn",
+   "agency": "Agency E",
+   "caCu": "Ca ngày",
+   "caMoi": "Ca chiều",
+   "gio": "14:00",
+   "veBay": "QH 104 · 19:45 · HAN → SGN · Mã QWE456",
+   "khachSan": "Khách sạn Rex · Check-out 12:00 · Phòng 305",
+   "xe": "Xe 16 chỗ · 51B-678.90 · Tài xế Anh Hùng 0912 345 678 · Đón 12:00 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2027-01-01",
+   "ten": "Ngô Văn Trang",
+   "agency": "Agency A",
+   "caCu": "Ca chiều",
+   "caMoi": "Ca đêm",
+   "gio": "18:00",
+   "veBay": "VN 726 · 06:10 · DAD → SGN · Mã RTY321",
+   "khachSan": "Khách sạn Vinpearl · Check-in 14:00 · Phòng 1502",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2027-01-01",
+   "ten": "Lý Thanh Giang",
+   "agency": "Agency A",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2027-01-03",
+   "ten": "Đinh Đức Long",
+   "agency": "Agency C",
+   "caCu": "Ca sáng",
+   "caMoi": "Ca chiều",
+   "gio": "22:00",
+   "veBay": "",
+   "khachSan": "",
+   "xe": "Xe 29 chỗ · 43A-111.22 · Tài xế Anh Sơn 0935 111 222 · Đón 05:30 tại khách sạn",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  },
+  {
+   "ngay": "2027-01-03",
+   "ten": "Lý Thanh Phúc",
+   "agency": "Agency D",
+   "caCu": "Ca đêm",
+   "caMoi": "Ca ngày",
+   "gio": "08:00",
+   "veBay": "VJ 542 · 13:20 · SGN → DAD · Mã XYZ789",
+   "khachSan": "Khách sạn Novotel · Check-in 15:00 · Phòng 808",
+   "xe": "Xe 4 chỗ · 30A-456.78 · Tài xế Anh Nam 0987 654 321 · Đón 18:00 tại văn phòng",
+   "ghiChu": "Sự kiện đổi ca mẫu"
+  }
+ ]
+};
+const LINKS={master:"https://docs.google.com/spreadsheets/d/1SAnvQngg2LMhPrTyiQU6V9cuuZwfLCvEdYch9Vdxtqk/edit",
+A:"https://docs.google.com/spreadsheets/d/1IHO-Q1gbFWXTKxVmChVFwiz0hL6VP6beBiHEWL_iZHU/edit",
+B:"https://docs.google.com/spreadsheets/d/1EwbXIk5l70HWQn4GdN753nC5BJ7M5dw1VfzCmExi5Ag/edit",
+C:"https://docs.google.com/spreadsheets/d/1PQzU-WDOgd5aaTDvPXJ6ZcX88MijZW57YUMfYprehF4/edit",
+D:"https://docs.google.com/spreadsheets/d/19WCc81b2DpYWV33EieU4pyoamjaWm_onswBLWAuKYh4/edit",
+E:"https://docs.google.com/spreadsheets/d/1TzD1r_LVCf8LtI2yT2gwPbWjmJj4dQm4GQATpzPGINs/edit",
+F:"https://docs.google.com/spreadsheets/d/1QDS1hK7W1XnnaVTvUWrmFpp0Zr3i1tFIo2DtCN4XDIg/edit"};
+let DB;
+try{DB=JSON.parse(localStorage.getItem('ns-agency-v2'))||null}catch(e){DB=null}
+if(!DB||!DB.people||DB.people.length<50){DB=JSON.parse(JSON.stringify(SEED));save()}
+function save(){try{localStorage.setItem('ns-agency-v2',JSON.stringify(DB))}catch(e){}}
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const dparse=s=>{if(!s)return null;const d=new Date(s+'T00:00:00');return isNaN(d)?null:d};
+const fmt=s=>{const d=dparse(s);return d?d.toLocaleDateString('vi-VN'):'—'};
+const diff=s=>{const d=dparse(s);return d?Math.round((d-today)/864e5):null};
+const agBadge=a=>`<span class="badge b-${(a||'').slice(-1).toLowerCase()}">${esc(a)}</span>`;
+function stBadge(p){const q=diff(p.deadline);if(p.trangThai!=='Hoàn thành'&&q!==null&&q<0)return '<span class="badge st-qua">Quá hạn</span>';
+ return `<span class="badge ${p.trangThai==='Hoàn thành'?'st-xong':p.trangThai==='Đang làm'?'st-dang':'st-chua'}">${esc(p.trangThai)}</span>`}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
+let tab='tongquan', calCursor=new Date(today.getFullYear(),today.getMonth(),1), selDay=today.toISOString().slice(0,10), calAgency='', q='', fAgency='', fStatus='';
+const TABS=[['tongquan','Tổng quan'],['nhansu','Nhân sự (100)'],['doica','Lịch đổi ca'],['canhbao','Cảnh báo'],['zalo','Thông báo Zalo'],['agency','Agency & Sheet']];
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
+function go(k){tab=k;render()}
+function kpis(){const P=DB.people;
+ const abroad=P.filter(p=>diff(p.ngayDi)<=0&&diff(p.ngayVe)>=0).length;
+ const dl7=P.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)>=0&&diff(p.deadline)<=7).length;
+ const over=P.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)<0).length;
+ const visa=P.filter(p=>diff(p.hanVisa)>=0&&diff(p.hanVisa)<=30).length;
+ return `<div class="kpis">
+ <div class="kpi"><b>${P.length}</b><span>Tổng nhân sự · 6 agency</span></div>
+ <div class="kpi teal"><b>${abroad}</b><span>Đang đi công tác / chưa về</span></div>
+ <div class="kpi amber"><b>${dl7}</b><span>Deadline trong 7 ngày</span></div>
+ <div class="kpi red"><b>${over}</b><span>Deadline quá hạn</span></div>
+ <div class="kpi green"><b>${visa}</b><span>Visa hết hạn ≤ 30 ngày</span></div>
+ <div class="kpi"><b>${DB.shifts.length}</b><span>Sự kiện đổi ca</span></div></div>`}
+function vTong(){const up=DB.shifts.filter(s=>diff(s.ngay)>=0).sort((a,b)=>a.ngay.localeCompare(b.ngay)).slice(0,6);
+ return kpis()+`<div class="card"><h2>Đổi ca sắp tới</h2>${up.map(shiftCard).join('')||'<p class="muted">Chưa có sự kiện sắp tới.</p>'}
+ <button class="btn gold" onclick="go('doica')">Mở lịch đổi ca</button></div>
+ <div class="card"><h2>Nhân sự theo agency</h2><div class="aggrid">${'ABCDEF'.split('').map(a=>{
+   const n=DB.people.filter(p=>p.agency==='Agency '+a).length;
+   return `<div class="info"><b>Agency ${a}</b><span style="font-size:24px;font-weight:800">${n}</span> nhân sự<br><a href="${LINKS[a]}" target="_blank" rel="noopener">Mở file nhập liệu Agency ${a}</a></div>`}).join('')}</div></div>`}
+function vNhan(){let P=DB.people.filter(p=>(!fAgency||p.agency===fAgency)&&(!fStatus||p.trangThai===fStatus)&&
+  (!q||(p.ten+' '+p.ma+' '+p.passport+' '+p.viec).toLowerCase().includes(q.toLowerCase())));
+ return kpis()+`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Danh sách nhân sự (${P.length}/${DB.people.length})</h2>
+ <button class="btn gold" onclick="editPerson(-1)">+ Thêm nhân sự</button></div>
+ <div class="row" style="margin:14px 0"><input placeholder="Tìm tên, mã, passport, công việc…" value="${esc(q)}" oninput="q=this.value;render()" style="flex:1;min-width:220px">
+ <select onchange="fAgency=this.value;render()"><option value="">Tất cả agency</option>${'ABCDEF'.split('').map(a=>`<option ${fAgency==='Agency '+a?'selected':''}>Agency ${a}</option>`).join('')}</select>
+ <select onchange="fStatus=this.value;render()"><option value="">Mọi trạng thái</option>${['Chưa làm','Đang làm','Hoàn thành'].map(s=>`<option ${fStatus===s?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div class="tblwrap"><table><thead><tr><th>Mã NS</th><th>Họ tên</th><th>Agency</th><th>Passport</th><th>Ngày đi</th><th>Ngày về</th><th>Hạn visa</th><th>Công việc</th><th>Deadline</th><th>Trạng thái</th><th></th></tr></thead>
+ <tbody>${P.map(p=>{const i=DB.people.indexOf(p);return `<tr><td><b>${esc(p.ma)}</b></td><td><b>${esc(p.ten)}</b></td><td>${agBadge(p.agency)}</td>
+ <td>${esc(p.passport)}</td><td>${fmt(p.ngayDi)}</td><td>${fmt(p.ngayVe)}</td><td>${fmt(p.hanVisa)}</td><td>${esc(p.viec)}</td><td>${fmt(p.deadline)}</td><td>${stBadge(p)}</td>
+ <td style="white-space:nowrap"><button class="btn ghost" onclick="editPerson(${i})">Sửa</button> <button class="btn danger" onclick="delPerson(${i})">Xóa</button></td></tr>`}).join('')}</tbody></table></div></div>`}
+function shiftCard(s){const i=DB.shifts.indexOf(s);return `<div class="shift"><div class="row" style="justify-content:space-between">
+ <h3>${esc(s.ten)} ${agBadge(s.agency)}</h3><span class="badge st-dang">${fmt(s.ngay)} · ${esc(s.gio)}</span></div>
+ <div style="font-size:15px">Đổi ca: <b>${esc(s.caCu)} → ${esc(s.caMoi)}</b></div>
+ <div class="grid"><div class="info"><b>Vé bay</b>${esc(s.veBay)||'—'}</div>
+ <div class="info"><b>Khách sạn</b>${esc(s.khachSan)||'—'}</div>
+ <div class="info"><b>Xe đưa đón</b>${esc(s.xe)||'—'}</div>
+ <div class="info"><b>Ghi chú</b>${esc(s.ghiChu)||'—'}</div></div>
+ <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="editShift(${i})">Sửa sự kiện</button>
+ <button class="btn danger" onclick="delShift(${i})">Xóa</button></div></div>`}
+function vDoiCa(){const y=calCursor.getFullYear(),m=calCursor.getMonth();
+ const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7));
+ let cells='';for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);
+  const iso=d.toISOString().slice(0,10);
+  const evs=DB.shifts.filter(s=>s.ngay===iso&&(!calAgency||s.agency===calAgency));
+  cells+=`<button class="day ${d.getMonth()!==m?'out':''} ${iso===today.toISOString().slice(0,10)?'today':''} ${iso===selDay?'sel':''}" onclick="selDay='${iso}';render()">
+  <span class="num">${d.getDate()}</span>${evs.length?`<span class="cnt">${evs.length} đổi ca</span>`:''}
+  ${evs.slice(0,2).map(s=>`<div class="ev b-${s.agency.slice(-1).toLowerCase()}">${esc(s.gio)} ${esc(s.ten.split(' ').slice(-2).join(' '))}</div>`).join('')}
+  ${evs.length>2?`<div class="ev" style="background:#e2e8f0">+${evs.length-2} người nữa</div>`:''}</button>`}
+ const dayEvs=DB.shifts.filter(s=>s.ngay===selDay&&(!calAgency||s.agency===calAgency));
+ return `<div class="card"><div class="calhead"><h2 style="margin:0">Lịch đổi ca — Tháng ${m+1}/${y}</h2>
+ <div class="row"><select onchange="calAgency=this.value;render()"><option value="">Tất cả agency</option>
+ ${'ABCDEF'.split('').map(a=>`<option ${calAgency==='Agency '+a?'selected':''}>Agency ${a}</option>`).join('')}</select>
+ <button class="btn ghost" onclick="calCursor=new Date(${y},${m-1},1);render()">‹ Tháng trước</button>
+ <button class="btn ghost" onclick="calCursor=new Date(today.getFullYear(),today.getMonth(),1);selDay=today.toISOString().slice(0,10);render()">Hôm nay</button>
+ <button class="btn ghost" onclick="calCursor=new Date(${y},${m+1},1);render()">Tháng sau ›</button>
+ <button class="btn gold" onclick="editShift(-1)">+ Thêm đổi ca</button></div></div>
+ <p class="muted">Bấm vào ô ngày để xem nhân sự đổi ca hôm đó kèm vé bay, khách sạn, xe đưa đón.</p>
+ <div class="cal">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div></div>
+ <div class="card"><h2>Ngày ${fmt(selDay)} — ${dayEvs.length} sự kiện đổi ca</h2>
+ ${dayEvs.length?dayEvs.map(shiftCard).join(''):'<p class="muted">Ngày này chưa có ai đổi ca. Bấm “+ Thêm đổi ca” để tạo sự kiện.</p>'}</div>`}
+function vCanh(){const over=DB.people.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)<0);
+ const soon=DB.people.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)>=0&&diff(p.deadline)<=1);
+ const visa=DB.people.filter(p=>diff(p.hanVisa)>=0&&diff(p.hanVisa)<=30).sort((a,b)=>diff(a.hanVisa)-diff(b.hanVisa));
+ const line=(p,extra)=>`<div class="alert ${extra.cls}"><b>${esc(p.ten)}</b> ${agBadge(p.agency)} — ${esc(p.viec)} · ${extra.txt}</div>`;
+ return kpis()+`<div class="card"><h2>Deadline quá hạn (${over.length})</h2>${over.slice(0,20).map(p=>line(p,{cls:'red',txt:'deadline '+fmt(p.deadline)+' (quá '+(-diff(p.deadline))+' ngày)'})).join('')||'<p class="muted">Không có.</p>'}</div>
+ <div class="card"><h2>Deadline hôm nay / ngày mai (${soon.length})</h2>${soon.map(p=>line(p,{cls:'amber',txt:'deadline '+fmt(p.deadline)})).join('')||'<p class="muted">Không có.</p>'}</div>
+ <div class="card"><h2>Visa sắp hết hạn ≤30 ngày (${visa.length}) — mốc nhắc 30/15/7 ngày</h2>
+ ${visa.slice(0,30).map(p=>line(p,{cls:diff(p.hanVisa)<=7?'red':'amber',txt:'hạn visa '+fmt(p.hanVisa)+' (còn '+diff(p.hanVisa)+' ngày)'})).join('')||'<p class="muted">Không có.</p>'}</div>`}
+let zaloIdx=0;
+function vZalo(){const s=DB.shifts[zaloIdx]||DB.shifts[0]||{};
+ const msg=`🔔 CẬP NHẬT LỊCH ĐỔI CA\n👤 ${s.ten||''} (${s.agency||''})\n📅 Ngày đổi ca: ${fmt(s.ngay)} lúc ${s.gio||''}\n🔄 Ca: ${s.caCu||''} → ${s.caMoi||''}\n✈️ Vé bay: ${s.veBay||'—'}\n🏨 Khách sạn: ${s.khachSan||'—'}\n🚐 Xe đưa đón: ${s.xe||'—'}\nVui lòng cập nhật công việc liên quan. Cảm ơn!`;
+ return `<div class="card"><h2>Mẫu thông báo Zalo</h2>
+ <p class="muted">Chọn sự kiện đổi ca, hệ thống tự soạn tin để copy gửi. Gửi tự động qua Zalo OA cần OA + user_id người nhận từng agency (OA không gửi thẳng vào group Zalo thường).</p>
+ <div class="row"><select onchange="zaloIdx=+this.value;render()" style="flex:1;min-width:260px">
+ ${DB.shifts.map((x,i)=>`<option value="${i}" ${i===zaloIdx?'selected':''}>${fmt(x.ngay)} · ${esc(x.ten)} · ${esc(x.agency)}</option>`).join('')}</select>
+ <button class="btn gold" onclick="copyZalo()">Copy tin nhắn</button></div>
+ <pre id="zaloMsg">${esc(msg)}</pre></div>`}
+function copyZalo(){navigator.clipboard.writeText($('#zaloMsg').textContent).then(()=>toast('Đã copy tin nhắn Zalo'))}
+function vAgency(){return `<div class="card"><h2>Google Sheets — Master &amp; file agency</h2>
+ <p>Master chỉ admin xem, <b>không chia sẻ cho agency</b>. Lần đầu mở Master bấm <b>Allow access</b> để nối 6 file agency. Mỗi agency chỉ được cấp quyền file của mình (Chia sẻ → email agency → Người chỉnh sửa).</p>
+ <p><a class="btn" style="display:inline-block" href="${LINKS.master}" target="_blank" rel="noopener">Mở file Master</a></p>
+ <div class="aggrid">${'ABCDEF'.split('').map(a=>`<div class="info"><b>Agency ${a}</b>${DB.people.filter(p=>p.agency==='Agency '+a).length} nhân sự mẫu<br>
+ <a href="${LINKS[a]}" target="_blank" rel="noopener">Mở file nhập liệu Agency ${a}</a><br><span class="muted">Trạng thái: chờ cấp quyền email</span></div>`).join('')}</div></div>
+ <div class="card"><h2>Dữ liệu test</h2><p class="muted">App đang có ${DB.people.length} nhân sự mẫu + ${DB.shifts.length} sự kiện đổi ca mẫu. Sửa/xóa trên app chỉ lưu ở trình duyệt này.</p>
+ <button class="btn ghost" onclick="resetData()">Khôi phục dữ liệu mẫu 100 dòng</button></div>`}
+function resetData(){DB=JSON.parse(JSON.stringify(SEED));save();render();toast('Đã khôi phục dữ liệu mẫu')}
+function field(label,name,val,type='text',full=false){return `<label class="${full?'full':''}">${label}<input name="${name}" type="${type}" value="${esc(val||'')}"></label>`}
+function openModal(html){$('#modalBox').innerHTML=html;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function editPerson(i){const p=i>=0?DB.people[i]:{ma:'',agency:'Agency A',ten:'',passport:'',ngayDi:'',ngayVe:'',hanVisa:'',viec:'Đón sân bay',deadline:'',trangThai:'Chưa làm',ghiChu:''};
+ openModal(`<h2>${i>=0?'Sửa':'Thêm'} nhân sự</h2><form class="form" onsubmit="savePerson(event,${i})">
+ ${field('Mã NS','ma',p.ma)}<label>Agency<select name="agency">${'ABCDEF'.split('').map(a=>`<option ${p.agency==='Agency '+a?'selected':''}>Agency ${a}</option>`).join('')}</select></label>
+ ${field('Họ tên','ten',p.ten)}${field('Số passport','passport',p.passport)}
+ ${field('Ngày đi','ngayDi',p.ngayDi,'date')}${field('Ngày về','ngayVe',p.ngayVe,'date')}
+ ${field('Hạn visa','hanVisa',p.hanVisa,'date')}${field('Deadline','deadline',p.deadline,'date')}
+ <label>Công việc<select name="viec">${['Đón sân bay','Đặt khách sạn','Làm visa','Đặt vé máy bay','Gia hạn visa','Khác'].map(v=>`<option ${p.viec===v?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>Trạng thái<select name="trangThai">${['Chưa làm','Đang làm','Hoàn thành'].map(v=>`<option ${p.trangThai===v?'selected':''}>${v}</option>`).join('')}</select></label>
+ ${field('Ghi chú','ghiChu',p.ghiChu,'text',true)}
+ <div class="row full"><button class="btn gold" type="submit">Lưu nhân sự</button><button class="btn ghost" type="button" onclick="closeModal()">Hủy</button></div></form>`)}
+function savePerson(e,i){e.preventDefault();const f=new FormData(e.target),o=Object.fromEntries(f.entries());
+ if(!o.ma)o.ma='NS-'+o.agency.slice(-1)+'-'+String(DB.people.length+1).padStart(3,'0');
+ o.linkFile='';o.capNhat=today.toISOString().slice(0,10);
+ if(i>=0)DB.people[i]={...DB.people[i],...o};else DB.people.unshift(o);
+ save();closeModal();render();toast('Đã lưu nhân sự')}
+function delPerson(i){if(confirm('Xóa nhân sự '+DB.people[i].ten+'?')){DB.people.splice(i,1);save();render();toast('Đã xóa')}}
+function editShift(i){const s=i>=0?DB.shifts[i]:{ngay:selDay,ten:DB.people[0]?.ten||'',agency:DB.people[0]?.agency||'Agency A',caCu:'Ca ngày',caMoi:'Ca đêm',gio:'18:00',veBay:'',khachSan:'',xe:'',ghiChu:''};
+ openModal(`<h2>${i>=0?'Sửa':'Thêm'} sự kiện đổi ca</h2><form class="form" onsubmit="saveShift(event,${i})">
+ ${field('Ngày đổi ca','ngay',s.ngay,'date')}${field('Giờ đổi ca','gio',s.gio,'time')}
+ <label class="full">Nhân sự<select name="ten" onchange="this.form.agency.value=this.selectedOptions[0].dataset.agency">
+ ${DB.people.map(p=>`<option data-agency="${esc(p.agency)}" ${p.ten===s.ten?'selected':''}>${esc(p.ten)}</option>`).join('')}</select></label>
+ <label>Agency<select name="agency">${'ABCDEF'.split('').map(a=>`<option ${s.agency==='Agency '+a?'selected':''}>Agency ${a}</option>`).join('')}</select></label>
+ <span></span>${field('Ca cũ','caCu',s.caCu)}${field('Ca mới','caMoi',s.caMoi)}
+ ${field('Vé bay (hãng/chuyến/giờ/sân bay/mã đặt chỗ)','veBay',s.veBay,'text',true)}
+ ${field('Khách sạn (tên/check-in/check-out/phòng)','khachSan',s.khachSan,'text',true)}
+ ${field('Xe đưa đón (loại xe/biển số/tài xế/SĐT/giờ đón/điểm đón)','xe',s.xe,'text',true)}
+ ${field('Ghi chú','ghiChu',s.ghiChu,'text',true)}
+ <div class="row full"><button class="btn gold" type="submit">Lưu sự kiện</button><button class="btn ghost" type="button" onclick="closeModal()">Hủy</button></div></form>`)}
+function saveShift(e,i){e.preventDefault();const o=Object.fromEntries(new FormData(e.target).entries());
+ if(i>=0)DB.shifts[i]=o;else DB.shifts.push(o);
+ DB.shifts.sort((a,b)=>a.ngay.localeCompare(b.ngay));selDay=o.ngay;save();closeModal();tab='doica';render();toast('Đã lưu sự kiện đổi ca')}
+function delShift(i){if(confirm('Xóa sự kiện đổi ca của '+DB.shifts[i].ten+'?')){DB.shifts.splice(i,1);save();render();toast('Đã xóa')}}
+function render(){renderTabs();$('#view').innerHTML={tongquan:vTong,nhansu:vNhan,doica:vDoiCa,canhbao:vCanh,zalo:vZalo,agency:vAgency}[tab]()}
+render();
+</script></body></html>
