@@ -141,6 +141,15 @@ pre{white-space:pre-wrap;background:var(--navy);color:#e8f0fe;border-radius:16px
 .calwrap{grid-template-columns:minmax(0,1.9fr) minmax(300px,.9fr)}
 .ev{font-size:11px;padding:3px 6px;gap:4px}
 @media(max-width:1180px){.calwrap{grid-template-columns:1fr}.daypanel{position:static;max-height:none}}
+
+/* icon SVG 2026 */
+.tab .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);flex:none;transition:.18s}
+.tab:hover .ic{background:rgba(255,255,255,.14)}
+.tab.on .ic{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e}
+.tab .ic svg{width:19px;height:19px}
+.info b{display:flex;align-items:center;gap:6px}
+.info b svg{width:15px;height:15px;color:var(--navy2)}
+.btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
 </style>
 </head><body>
 <div class="layout">
@@ -2201,6 +2210,19 @@ function stBadge(p){const q=diff(p.deadline);if(p.trangThai!=='Hoàn thành'&&q!
  return `<span class="badge ${p.trangThai==='Hoàn thành'?'st-xong':p.trangThai==='Đang làm'?'st-dang':'st-chua'}">${esc(p.trangThai)}</span>`}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 let tab='tongquan', calCursor=new Date(today.getFullYear(),today.getMonth(),1), selDay=today.toISOString().slice(0,10), calAgency='', q='', fAgency='', fStatus='';
+
+const ICONS={
+tongquan:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+nhansu:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+doica:'<path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="16.5" r="3.2"/><path d="M16.5 14.8v1.7l1.1.8"/>',
+canhbao:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+zalo:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
+agency:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>',
+plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.9.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/>',
+hotel:'<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 17h20"/><path d="M6 14h.01M10 14h.01"/>',
+car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+note:'<path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||''}</svg>`;
 const TABS=[['tongquan','Tổng quan','▦'],['nhansu','Nhân sự','◉'],['doica','Lịch đổi ca','▤'],['canhbao','Cảnh báo','⚠'],['zalo','Thông báo Zalo','✉'],['agency','Agency & Sheet','⬡']];
 const PAGE={tongquan:['Tổng quan','Toàn cảnh nhân sự, deadline, visa và đổi ca sắp tới'],
 nhansu:['Nhân sự','100 nhân sự thuộc 6 agency — tìm kiếm, lọc, thêm/sửa/xóa ghi về Sheet'],
@@ -2210,7 +2232,7 @@ zalo:['Thông báo Zalo','Soạn sẵn tin cập nhật lịch để gửi đún
 agency:['Agency & Sheet','File Master, file nhập riêng từng agency và kết nối dữ liệu gốc']};
 function renderTabs(){const counts={nhansu:DB.people.length,doica:DB.shifts.length,
  canhbao:DB.people.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)<0).length};
- $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span>${l}${counts[k]?`<span class="n">${counts[k]}</span>`:''}</button>`).join('');
+ $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="tab ${tab===k?'on':''}" onclick="go('${k}')"><span class="ic">${icon(k)}</span>${l}${counts[k]?`<span class="n">${counts[k]}</span>`:''}</button>`).join('');
  const pg=PAGE[tab];if(pg){$('#pageTitle').textContent=pg[0];$('#pageSub').textContent=pg[1]}
  const sp=$('#syncPill');if(sp)sp.textContent=API_OK?'Đã nối Sheet gốc · '+DB.people.length+' nhân sự':'Dữ liệu mẫu trên máy này'}
 function go(k){tab=k;render()}
@@ -2246,10 +2268,10 @@ function vNhan(){let P=DB.people.filter(p=>(!fAgency||p.agency===fAgency)&&(!fSt
 function shiftCard(s){const i=DB.shifts.indexOf(s);return `<div class="shift"><div class="row" style="justify-content:space-between">
  <h3>${esc(s.ten)} ${agBadge(s.agency)}</h3><span class="badge st-dang">${fmt(s.ngay)} · ${esc(s.gio)}</span></div>
  <div style="font-size:15px">Đổi ca: <b>${esc(s.caCu)} → ${esc(s.caMoi)}</b></div>
- <div class="grid"><div class="info"><b>Vé bay</b>${esc(s.veBay)||'—'}</div>
- <div class="info"><b>Khách sạn</b>${esc(s.khachSan)||'—'}</div>
- <div class="info"><b>Xe đưa đón</b>${esc(s.xe)||'—'}</div>
- <div class="info"><b>Ghi chú</b>${esc(s.ghiChu)||'—'}</div></div>
+ <div class="grid"><div class="info"><b>${icon('plane')} Vé bay</b>${esc(s.veBay)||'—'}</div>
+ <div class="info"><b>${icon('hotel')} Khách sạn</b>${esc(s.khachSan)||'—'}</div>
+ <div class="info"><b>${icon('car')} Xe đưa đón</b>${esc(s.xe)||'—'}</div>
+ <div class="info"><b>${icon('note')} Ghi chú</b>${esc(s.ghiChu)||'—'}</div></div>
  <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="editShift(${i})">Sửa sự kiện</button>
  <button class="btn danger" onclick="delShift(${i})">Xóa</button></div></div>`}
 function vDoiCa(){const y=calCursor.getFullYear(),m=calCursor.getMonth();
