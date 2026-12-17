@@ -150,6 +150,35 @@ pre{white-space:pre-wrap;background:var(--navy);color:#e8f0fe;border-radius:16px
 .info b{display:flex;align-items:center;gap:6px}
 .info b svg{width:15px;height:15px;color:var(--navy2)}
 .btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+
+/* ===== Đổi ca SIGN ON/OFF + lịch góc phải ===== */
+.crew{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px;align-items:start}
+.minical{position:sticky;top:96px}
+.minical .cal{gap:4px}.minical .day{min-height:46px;padding:4px;border-radius:10px;align-items:center}
+.minical .day .num{width:26px;height:26px;font-size:13px}
+.minical .dots{display:flex;gap:3px;justify-content:center}.minical .dots i{width:6px;height:6px;border-radius:50%;background:#12b76a;display:block}
+.minical .dots i.off{background:#f79009}.minical .cnt{font-size:10px;padding:0 6px}
+.dateband{background:linear-gradient(90deg,#15803d,#16a34a);color:#fff;text-align:center;font-weight:800;font-size:18px;padding:12px;border-radius:14px 14px 0 0;letter-spacing:.01em}
+.signwrap{border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden;background:#fff}
+.signcols{display:grid;grid-template-columns:1fr 1fr}
+.signcol{min-width:0}.signcol+.signcol{border-left:1px solid var(--line)}
+.signhead{text-align:center;font-weight:800;letter-spacing:.08em;padding:10px;font-size:15px}
+.signhead.on{background:#dbeafe;color:#1e40af}.signhead.off{background:#ffedd5;color:#9a3412}
+.crewtable{width:100%;border-collapse:collapse;font-size:12.5px}
+.crewtable th{background:#f8fafc;font-size:10.5px;padding:7px 6px;position:static}
+.crewtable td{padding:7px 6px;border-bottom:1px solid #eef2f7;vertical-align:top}
+.crewtable .no{background:#fef9c3;text-align:center;font-weight:800;width:28px}
+.sup{background:#fef9c3;font-weight:700;text-align:center;border-radius:6px;padding:1px 5px}
+.arr{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.arrbtn{border:1px solid #abefc6;background:#ecfdf3;color:#067647;border-radius:999px;font-size:10.5px;font-weight:800;padding:2px 7px;cursor:pointer;font-family:inherit}
+.arrbtn.no{border-color:#fecdca;background:#fef3f2;color:#d92d20}
+.arrbtn svg{width:11px;height:11px;vertical-align:-1px}
+.svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0 0 16px}
+.svc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--sh)}
+.svc b{display:flex;gap:8px;align-items:center;font-size:14.5px}.svc b svg{width:19px;height:19px;color:var(--navy2)}
+.svc .n{font-size:26px;font-weight:800;letter-spacing:-.02em}.svc .red{color:var(--red);font-weight:800}
+@media(max-width:1180px){.crew{grid-template-columns:1fr}.minical{position:static;order:-1}}
+@media(max-width:760px){.signcols{grid-template-columns:1fr}.signcol+.signcol{border-left:0;border-top:1px solid var(--line)}}
 </style>
 </head><body>
 <div class="layout">
@@ -2226,7 +2255,7 @@ const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const TABS=[['tongquan','Tổng quan','▦'],['nhansu','Nhân sự','◉'],['doica','Lịch đổi ca','▤'],['canhbao','Cảnh báo','⚠'],['zalo','Thông báo Zalo','✉'],['agency','Agency & Sheet','⬡']];
 const PAGE={tongquan:['Tổng quan','Toàn cảnh nhân sự, deadline, visa và đổi ca sắp tới'],
 nhansu:['Nhân sự','100 nhân sự thuộc 6 agency — tìm kiếm, lọc, thêm/sửa/xóa ghi về Sheet'],
-doica:['Lịch đổi ca','Bấm vào ô ngày để xem nhân sự đổi ca kèm vé bay, khách sạn, xe đưa đón'],
+doica:['Lịch đổi ca','Danh sách SIGN ON / SIGN OFF theo ngày — lịch tháng ở góc phải, agency tự sắp xếp vé bay, khách sạn, transportation, visa'],
 canhbao:['Cảnh báo','Deadline quá hạn/sắp tới và visa sắp hết hạn mốc 30/15/7 ngày'],
 zalo:['Thông báo Zalo','Soạn sẵn tin cập nhật lịch để gửi đúng agency'],
 agency:['Agency & Sheet','File Master, file nhập riêng từng agency và kết nối dữ liệu gốc']};
@@ -2261,10 +2290,29 @@ function vNhan(){let P=DB.people.filter(p=>(!fAgency||p.agency===fAgency)&&(!fSt
  <div class="row" style="margin:14px 0"><input placeholder="Tìm tên, mã, passport, công việc…" value="${esc(q)}" oninput="q=this.value;render()" style="flex:1;min-width:220px">
  <select onchange="fAgency=this.value;render()"><option value="">Tất cả agency</option>${'ABCDEF'.split('').map(a=>`<option ${fAgency==='Agency '+a?'selected':''}>Agency ${a}</option>`).join('')}</select>
  <select onchange="fStatus=this.value;render()"><option value="">Mọi trạng thái</option>${['Chưa làm','Đang làm','Hoàn thành'].map(s=>`<option ${fStatus===s?'selected':''}>${s}</option>`).join('')}</select></div>
- <div class="tblwrap"><table><thead><tr><th>Mã NS</th><th>Họ tên</th><th>Agency</th><th>Passport</th><th>Ngày đi</th><th>Ngày về</th><th>Hạn visa</th><th>Công việc</th><th>Deadline</th><th>Trạng thái</th><th></th></tr></thead>
- <tbody>${P.map(p=>{const i=DB.people.indexOf(p);return `<tr><td><b>${esc(p.ma)}</b></td><td><span class="av">${esc(p.ten.split(' ').slice(-2).map(w=>w[0]).join(''))}</span><b>${esc(p.ten)}</b></td><td>${agBadge(p.agency)}</td>
- <td>${esc(p.passport)}</td><td>${fmt(p.ngayDi)}</td><td>${fmt(p.ngayVe)}</td><td>${fmt(p.hanVisa)}</td><td>${esc(p.viec)}</td><td>${fmt(p.deadline)}</td><td>${stBadge(p)}</td>
+ <div class="tblwrap"><table><thead><tr><th>Hình</th><th>Mã HS</th><th>Tên nhân sự</th><th>Passport</th><th>Visa (hạn)</th><th>Loại visa</th><th>Agency</th><th></th></tr></thead>
+ <tbody>${P.map(p=>{const i=DB.people.indexOf(p);return `<tr><td><span class="av" style="width:42px;height:42px;font-size:14px">${esc(p.ten.split(' ').slice(-2).map(w=>w[0]).join(''))}</span></td>
+ <td><b>${esc(p.ma)}</b></td><td><b>${esc(p.ten)}</b></td><td>${esc(p.passport)}</td>
+ <td>${fmt(p.hanVisa)}${diff(p.hanVisa)<=30?' <span class="badge st-qua">sắp hết</span>':''}</td><td>${visaType(p)}</td><td>${agBadge(p.agency)}</td>
  <td style="white-space:nowrap"><button class="btn ghost" onclick="editPerson(${i})">Sửa</button> <button class="btn danger" onclick="delPerson(${i})">Xóa</button></td></tr>`}).join('')}</tbody></table></div></div>`}
+
+const POS=['Driller','Asst Driller','Pumpman','PAINTER','Trainee Electrician','Asst. Electrician','Chief Steward','Steward','RA Inspector','Ex. Driller'];
+const NAT=['VNM','VNM','VNM','IDN','JPN','PHL'],SUP=['EDL','PVDO','PSV'];
+const hash=str=>{let h=0;for(const c of String(str))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const SVC=[['ve','Vé bay','plane','Agency vé bay'],['ks','Khách sạn','hotel','Vũng Tàu + TP.HCM'],['xe','Transportation','car','Giờ đón + hành trình'],['visa','Visa / Fast track','note','Loại visa, cấp/hết hạn']];
+let ARR={};try{ARR=JSON.parse(localStorage.getItem('arrStatus')||'{}')}catch(e){}
+function arrKey(s){return s.ngay+'|'+s.ten}
+function arrDone(s,k){const o=ARR[arrKey(s)];if(o&&k in o)return o[k];
+ const h=hash(arrKey(s)+k);return h%4!==0}
+function toggleArr(key,k,cur){ARR[key]=ARR[key]||{};ARR[key][k]=!cur;
+ try{localStorage.setItem('arrStatus',JSON.stringify(ARR))}catch(e){}
+ toast(!cur?'Đã đánh dấu sắp xếp xong':'Đã noted đỏ — chưa xong');render()}
+function crewInfo(s){const h=hash(s.ten+s.ngay);const person=DB.people.find(p=>p.ten===s.ten)||{};
+ return{dir:h%2?'off':'on',pos:POS[h%POS.length],nat:NAT[h%NAT.length],sup:SUP[h%SUP.length],person}}
+function visaType(p){return ['Visa LĐ','Visa DN','Visa TT'][hash(p.ma||p.ten||'')%3]}
+function copySvcNote(k,label){const miss=DB.shifts.filter(s=>s.ngay===selDay&&!arrDone(s,k));
+ const txt=`🔴 NOTED CHƯA XONG — ${label}\nNgày đổi ca: ${fmt(selDay)}\n`+(miss.length?miss.map(s=>`- ${s.ten} (${s.agency}) lúc ${s.gio}`).join('\n'):'Không còn mục chưa xong.')+`\nAgency liên quan vui lòng sắp xếp và xác nhận lại. Cảm ơn!`;
+ navigator.clipboard.writeText(txt).then(()=>toast('Đã copy noted gửi agent '+label))}
 function shiftCard(s){const i=DB.shifts.indexOf(s);return `<div class="shift"><div class="row" style="justify-content:space-between">
  <h3>${esc(s.ten)} ${agBadge(s.agency)}</h3><span class="badge st-dang">${fmt(s.ngay)} · ${esc(s.gio)}</span></div>
  <div style="font-size:15px">Đổi ca: <b>${esc(s.caCu)} → ${esc(s.caMoi)}</b></div>
@@ -2277,36 +2325,44 @@ function shiftCard(s){const i=DB.shifts.indexOf(s);return `<div class="shift"><d
 function vDoiCa(){const y=calCursor.getFullYear(),m=calCursor.getMonth();
  const isoL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7));
- const monthEvs=DB.shifts.filter(x=>x.ngay&&+x.ngay.slice(0,4)===y&&+x.ngay.slice(5,7)===m+1&&(!calAgency||x.agency===calAgency));
- let cells='';for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);
-  const iso=isoL(d),we=d.getDay()===0||d.getDay()===6;
-  const evs=DB.shifts.filter(x=>x.ngay===iso&&(!calAgency||x.agency===calAgency)).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
-  cells+=`<button class="day ${d.getMonth()!==m?'out':''} ${we?'we':''} ${iso===isoL(today)?'today':''} ${iso===selDay?'sel':''}" onclick="selDay='${iso}';render()">
-  <span class="top"><span class="num">${d.getDate()}</span>${evs.length?`<span class="cnt">${evs.length}</span>`:''}</span>
-  ${evs.slice(0,3).map(x=>`<span class="ev b-${x.agency.slice(-1).toLowerCase()}"><i></i><b>${esc(x.gio)}</b><span>${esc(x.ten.split(' ').slice(-1)[0])}</span></span>`).join('')}
-  ${evs.length>3?`<span class="ev more">+${evs.length-3} người nữa</span>`:''}</button>`}
- const dayEvs=DB.shifts.filter(x=>x.ngay===selDay&&(!calAgency||x.agency===calAgency)).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
- const sd=new Date(selDay+'T00:00:00'),dowVN=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][sd.getDay()];
- const dot={'A':'#2563eb','B':'#16a34a','C':'#d97706','D':'#e11d48','E':'#4f46e5','F':'#0d9488'};
- return `<div class="calwrap">
- <div class="card calcard" style="margin:0"><div class="calhead">
-  <div class="monthttl">Tháng ${m+1} <span style="color:var(--mut);font-weight:600">/ ${y}</span>
-  <small>${monthEvs.length} sự kiện đổi ca trong tháng${calAgency?' · '+esc(calAgency):' · 6 agency'} — bấm ô ngày để xem chi tiết</small></div>
-  <div class="row"><select onchange="calAgency=this.value;render()"><option value="">Tất cả agency</option>
-  ${'ABCDEF'.split('').map(a=>`<option ${calAgency==='Agency '+a?'selected':''}>Agency ${a}</option>`).join('')}</select>
-  <span class="navbtns"><button class="iconbtn" title="Tháng trước" onclick="calCursor=new Date(${y},${m-1},1);render()">‹</button>
-  <button class="btn ghost" onclick="calCursor=new Date(today.getFullYear(),today.getMonth(),1);selDay='${isoL(today)}';render()">Hôm nay</button>
-  <button class="iconbtn" title="Tháng sau" onclick="calCursor=new Date(${y},${m+1},1);render()">›</button></span>
-  <button class="btn gold" onclick="editShift(-1)">+ Thêm đổi ca</button></div></div>
-  <div class="legend">${'ABCDEF'.split('').map(a=>`<span><i style="background:${dot[a]}"></i>Agency ${a}</span>`).join('')}
-  <span><i style="background:var(--gold2)"></i>Hôm nay</span></div>
-  <div class="cal">${['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','CN'].map((d,i)=>`<div class="dow ${i>4?'we':''}">${d}</div>`).join('')}${cells}</div></div>
- <div class="card daypanel" style="margin:0">
-  <div class="datedetail"><div class="datebox"><div><b>${sd.getDate()}</b><br><span>THÁNG ${sd.getMonth()+1}</span></div></div>
-  <div><h2 style="margin:0">${dowVN}, ${fmt(selDay)}</h2>
-  <p class="muted" style="margin:2px 0 0">${dayEvs.length?dayEvs.length+' nhân sự đổi ca — vé bay, khách sạn, xe đưa đón bên dưới':'Chưa có sự kiện đổi ca'}</p></div></div>
-  ${dayEvs.length?dayEvs.map(shiftCard).join(''):'<div class="empty"><span class="big">○</span>Ngày này chưa có ai đổi ca.<br><br><button class="btn gold" onclick="editShift(-1)">+ Thêm đổi ca cho ngày này</button></div>'}
- </div></div>`}
+ let cells='';for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const iso=isoL(d);
+  const evs=DB.shifts.filter(x=>x.ngay===iso);
+  const on=evs.filter(x=>crewInfo(x).dir==='on').length,off=evs.length-on;
+  cells+=`<button class="day ${d.getMonth()!==m?'out':''} ${iso===isoL(today)?'today':''} ${iso===selDay?'sel':''}" onclick="selDay='${iso}';render()" title="${evs.length} đổi ca">
+  <span class="num">${d.getDate()}</span>${evs.length?`<span class="dots">${on?'<i></i>':''}${off?'<i class="off"></i>':''}</span><span class="cnt">${evs.length}</span>`:''}</button>`}
+ const dayEvs=DB.shifts.filter(x=>x.ngay===selDay).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
+ const sd=new Date(selDay+'T00:00:00');
+ const dateEN=sd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ const col=dir=>{const rows=dayEvs.filter(x=>crewInfo(x).dir===dir);
+  return `<div class="signcol"><div class="signhead ${dir}">${dir==='on'?'SIGN ON':'SIGN OFF'} (${rows.length})</div>
+  <div style="overflow:auto"><table class="crewtable"><thead><tr><th>No</th><th>Position</th><th>Name</th><th>Nationality</th><th>Supplier</th></tr></thead>
+  <tbody>${rows.map((x,i)=>{const c=crewInfo(x);return `<tr><td class="no">${i+1}</td><td>${c.pos}</td>
+   <td><b>${esc(x.ten)}</b> <span class="muted">${esc(x.gio)}</span><br><span class="muted">${esc(c.person.ma||'')} · ${esc(c.person.passport||'')} · ${visaType(c.person)} hạn ${fmt(c.person.hanVisa)}</span>
+   <div class="arr">${SVC.map(([k,label,ic])=>{const done=arrDone(x,k);
+     return `<button class="arrbtn ${done?'':'no'}" title="Bấm để đổi trạng thái sắp xếp" onclick="toggleArr('${arrKey(x).replace(/'/g,"\\'")}','${k}',${done})">${icon(ic)} ${label}: ${done?'Đã xong':'CHƯA XONG'}</button>`}).join('')}</div>
+   <div class="muted" style="margin-top:3px">${esc(x.veBay||'')} · ${esc(x.khachSan||'')} · ${esc(x.xe||'')}</div></td>
+   <td>${c.nat}</td><td><span class="sup">${c.sup}</span></td></tr>`}).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">Không có nhân sự</td></tr>'}</tbody></table></div></div>`};
+ const svcCards=SVC.map(([k,label,ic,sub])=>{const miss=dayEvs.filter(x=>!arrDone(x,k)).length;
+  return `<div class="svc"><b>${icon(ic)} ${label}</b><div class="muted">${sub}</div>
+  <div><span class="n">${dayEvs.length-miss}/${dayEvs.length}</span> đã sắp xếp</div>
+  ${miss?`<div class="red">🔴 ${miss} mục chưa xong</div><button class="btn danger" style="margin-top:8px" onclick="copySvcNote('${k}','${label}')">Copy noted báo agent</button>`:'<div style="color:var(--green);font-weight:800">✓ Đã xong toàn bộ</div>'}</div>`}).join('');
+ return `<div class="svcgrid">${svcCards}</div>
+ <div class="crew">
+  <div>
+   <div class="dateband">${dateEN}</div>
+   <div class="signwrap"><div class="signcols">${col('on')}${col('off')}</div></div>
+   <p class="muted" style="margin-top:10px">Agency xem lịch này để tự sắp xếp phần của mình. Bấm vào từng mục Vé bay / Khách sạn / Transportation / Visa để đổi <b>Đã xong</b> ↔ <b>CHƯA XONG (noted đỏ)</b>. Mục chưa xong dùng nút “Copy noted báo agent” ở thẻ phía trên để gửi đúng agency liên quan.</p>
+   <button class="btn gold" onclick="editShift(-1)">+ Thêm đổi ca</button>
+  </div>
+  <aside class="card minical" style="margin:0">
+   <div class="calhead"><div><h2 style="margin:0">Lịch đổi ca</h2><p class="muted" style="margin:2px 0 0">Tháng ${m+1}/${y} · chấm xanh SIGN ON, cam SIGN OFF</p></div>
+   <span class="navbtns"><button class="iconbtn" onclick="calCursor=new Date(${y},${m-1},1);render()">‹</button>
+   <button class="iconbtn" onclick="calCursor=new Date(${y},${m+1},1);render()">›</button></span></div>
+   <button class="btn ghost" style="width:100%;margin-top:10px" onclick="calCursor=new Date(today.getFullYear(),today.getMonth(),1);selDay='${isoL(today)}';render()">Về hôm nay</button>
+   <div class="cal">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
+   <p class="muted">Bấm vào ngày có chấm/số để xem danh sách SIGN ON – SIGN OFF của ngày đó.</p>
+  </aside>
+ </div>`}
 function vCanh(){const over=DB.people.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)<0);
  const soon=DB.people.filter(p=>p.trangThai!=='Hoàn thành'&&diff(p.deadline)>=0&&diff(p.deadline)<=1);
  const visa=DB.people.filter(p=>diff(p.hanVisa)>=0&&diff(p.hanVisa)<=30).sort((a,b)=>diff(a.hanVisa)-diff(b.hanVisa));
