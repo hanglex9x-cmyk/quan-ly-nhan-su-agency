@@ -182,6 +182,19 @@ pre{white-space:pre-wrap;background:var(--navy);color:#e8f0fe;border-radius:16px
 .arrbtn{white-space:nowrap;flex:0 0 auto;line-height:1.5}.arr{align-items:flex-start}
 .arr{display:grid;grid-template-columns:1fr 1fr;gap:4px}.arrbtn{width:100%;text-align:left;overflow:visible}.crewtable td:nth-child(3){min-width:240px}
 .arrbtn{font-size:10px;padding:2px 5px}.crewtable td:nth-child(3){min-width:262px}
+
+/* bảng SIGN vừa trọn trang, không kéo ngang */
+.crew{grid-template-columns:minmax(0,1fr) 312px}
+.signcol>div{overflow:visible!important}
+.crewtable{table-layout:fixed;width:100%}
+.crewtable th:nth-child(1),.crewtable td:nth-child(1){width:30px}
+.crewtable th:nth-child(2),.crewtable td:nth-child(2){width:17%}
+.crewtable th:nth-child(4),.crewtable td:nth-child(4){width:62px}
+.crewtable th:nth-child(5),.crewtable td:nth-child(5){width:58px}
+.crewtable td:nth-child(3){min-width:0!important}
+.crewtable td{word-break:break-word;overflow-wrap:anywhere}
+.crewtable .muted{font-size:11.5px}
+@media(max-width:1180px){.crew{grid-template-columns:1fr}}
 </style>
 </head><body>
 <div class="layout">
@@ -2302,17 +2315,22 @@ function vNhan(){let P=DB.people.filter(p=>(!fAgency||p.agency===fAgency)&&(!fSt
 const POS=['Driller','Asst Driller','Pumpman','PAINTER','Trainee Electrician','Asst. Electrician','Chief Steward','Steward','RA Inspector','Ex. Driller'];
 const NAT=['VNM','VNM','VNM','IDN','JPN','PHL'],SUP=['EDL','PVDO','PSV'];
 const hash=str=>{let h=0;for(const c of String(str))h=(h*31+c.charCodeAt(0))>>>0;return h};
-const SVC=[['ve','Vé bay','plane','Agency vé bay'],['ks','Khách sạn','hotel','Vũng Tàu + TP.HCM'],['xe','Transportation','car','Giờ đón + hành trình'],['visa','Visa / Fast track','note','Loại visa, cấp/hết hạn']];
+const SVC=[['ve','Agency vé bay','plane','Đặt vé + mã đặt chỗ'],['ks','Agency khách sạn','hotel','Vũng Tàu + TP.HCM'],['xe','Agency xe đưa đón','car','Thời gian đón + hành trình'],['visa','Agency Visa','note','Chủng loại, ngày cấp/hết hạn, fast track']];
 let ARR={};try{ARR=JSON.parse(localStorage.getItem('arrStatus')||'{}')}catch(e){}
 function arrKey(s){return s.ngay+'|'+s.ten}
-function arrDone(s,k){const o=ARR[arrKey(s)];if(o&&k in o)return o[k];
- const h=hash(arrKey(s)+k);return h%4!==0}
-function toggleArr(key,k,cur){ARR[key]=ARR[key]||{};ARR[key][k]=!cur;
- try{localStorage.setItem('arrStatus',JSON.stringify(ARR))}catch(e){}
- toast(!cur?'Đã đánh dấu sắp xếp xong':'Đã noted đỏ — chưa xong');render()}
+const TT={ve:'ttVe',ks:'ttKs',xe:'ttXe',visa:'ttVisa'};
+function arrDone(s,k){const v=s[TT[k]];if(v)return v==='Đã xong';
+ const o=ARR[arrKey(s)];if(o&&k in o)return o[k];
+ return hash(arrKey(s)+k)%4!==0}
+function toggleArr(idx,k,cur){const s=DB.shifts[idx];if(!s)return;
+ s[TT[k]]=!cur?'Đã xong':'Chưa xong';save();render();
+ toast(!cur?'Đã xong — đang ghi về Sheet':'Đã noted đỏ — đang ghi về Sheet');
+ apiPost({action:'setArrangement',shift:{ngay:s.ngay,ten:s.ten,gio:s.gio},key:k,done:!cur})}
 function crewInfo(s){const h=hash(s.ten+s.ngay);const person=DB.people.find(p=>p.ten===s.ten)||{};
- return{dir:h%2?'off':'on',pos:POS[h%POS.length],nat:NAT[h%NAT.length],sup:SUP[h%SUP.length],person}}
-function visaType(p){return ['Visa LĐ','Visa DN','Visa TT'][hash(p.ma||p.ten||'')%3]}
+ return{dir:(s.huong||'').toUpperCase().includes('OFF')?'off':(s.huong?'on':(h%2?'off':'on')),
+  pos:person.position||POS[h%POS.length],nat:person.nationality||NAT[h%NAT.length],
+  sup:person.supplier||SUP[h%SUP.length],person}}
+function visaType(p){return p.loaiVisa||['Visa LĐ','Visa DN','Visa TT'][hash(p.ma||p.ten||'')%3]}
 function copySvcNote(k,label){const miss=DB.shifts.filter(s=>s.ngay===selDay&&!arrDone(s,k));
  const txt=`🔴 NOTED CHƯA XONG — ${label}\nNgày đổi ca: ${fmt(selDay)}\n`+(miss.length?miss.map(s=>`- ${s.ten} (${s.agency}) lúc ${s.gio}`).join('\n'):'Không còn mục chưa xong.')+`\nAgency liên quan vui lòng sắp xếp và xác nhận lại. Cảm ơn!`;
  navigator.clipboard.writeText(txt).then(()=>toast('Đã copy noted gửi agent '+label))}
@@ -2340,9 +2358,9 @@ function vDoiCa(){const y=calCursor.getFullYear(),m=calCursor.getMonth();
   return `<div class="signcol"><div class="signhead ${dir}">${dir==='on'?'SIGN ON':'SIGN OFF'} (${rows.length})</div>
   <div style="overflow:auto"><table class="crewtable"><thead><tr><th>No</th><th>Position</th><th>Name</th><th>Nationality</th><th>Supplier</th></tr></thead>
   <tbody>${rows.map((x,i)=>{const c=crewInfo(x);return `<tr><td class="no">${i+1}</td><td>${c.pos}</td>
-   <td><b>${esc(x.ten)}</b> <span class="muted">${esc(x.gio)}</span><br><span class="muted">${esc(c.person.ma||'')} · ${esc(c.person.passport||'')} · ${visaType(c.person)} hạn ${fmt(c.person.hanVisa)}</span>
+   <td><b>${esc(x.ten)}</b> <span class="muted">${esc(x.gio)}</span><br><span class="muted">${esc(c.person.ma||'')} · ${esc(c.person.passport||'')} · ${visaType(c.person)} cấp ${fmt(c.person.ngayCapVisa)} · hạn ${fmt(c.person.hanVisa)}${c.person.fastTrack==='Có'?' · Fast track':''}</span>
    <div class="arr">${SVC.map(([k,label,ic])=>{const done=arrDone(x,k);
-     return `<button class="arrbtn ${done?'':'no'}" title="Bấm để đổi trạng thái sắp xếp" onclick="toggleArr('${arrKey(x).replace(/'/g,"\\'")}','${k}',${done})">${icon(ic)} ${{ve:'Vé bay',ks:'Khách sạn',xe:'Xe',visa:'Visa'}[k]} ${done?'✓':'CHƯA XONG'}</button>`}).join('')}</div>
+     return `<button class="arrbtn ${done?'':'no'}" title="Bấm để đổi trạng thái sắp xếp" onclick="toggleArr(${DB.shifts.indexOf(x)},'${k}',${done})">${icon(ic)} ${{ve:'Vé bay',ks:'Khách sạn',xe:'Xe',visa:'Visa'}[k]} ${done?'✓':'CHƯA XONG'}</button>`}).join('')}</div>
    <div class="muted" style="margin-top:3px">${esc(x.veBay||'')} · ${esc(x.khachSan||'')} · ${esc(x.xe||'')}</div></td>
    <td>${c.nat}</td><td><span class="sup">${c.sup}</span></td></tr>`}).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">Không có nhân sự</td></tr>'}</tbody></table></div></div>`};
  const svcCards=SVC.map(([k,label,ic,sub])=>{const miss=dayEvs.filter(x=>!arrDone(x,k)).length;
