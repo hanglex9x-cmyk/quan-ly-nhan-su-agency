@@ -179,6 +179,7 @@ pre{white-space:pre-wrap;background:var(--navy);color:#e8f0fe;border-radius:16px
 .svc .n{font-size:26px;font-weight:800;letter-spacing:-.02em}.svc .red{color:var(--red);font-weight:800}
 @media(max-width:1180px){.crew{grid-template-columns:1fr}.minical{position:static;order:-1}}
 @media(max-width:760px){.signcols{grid-template-columns:1fr}.signcol+.signcol{border-left:0;border-top:1px solid var(--line)}}
+.arrbtn{white-space:nowrap;flex:0 0 auto;line-height:1.5}.arr{align-items:flex-start}
 </style>
 </head><body>
 <div class="layout">
@@ -2339,7 +2340,7 @@ function vDoiCa(){const y=calCursor.getFullYear(),m=calCursor.getMonth();
   <tbody>${rows.map((x,i)=>{const c=crewInfo(x);return `<tr><td class="no">${i+1}</td><td>${c.pos}</td>
    <td><b>${esc(x.ten)}</b> <span class="muted">${esc(x.gio)}</span><br><span class="muted">${esc(c.person.ma||'')} · ${esc(c.person.passport||'')} · ${visaType(c.person)} hạn ${fmt(c.person.hanVisa)}</span>
    <div class="arr">${SVC.map(([k,label,ic])=>{const done=arrDone(x,k);
-     return `<button class="arrbtn ${done?'':'no'}" title="Bấm để đổi trạng thái sắp xếp" onclick="toggleArr('${arrKey(x).replace(/'/g,"\\'")}','${k}',${done})">${icon(ic)} ${label}: ${done?'Đã xong':'CHƯA XONG'}</button>`}).join('')}</div>
+     return `<button class="arrbtn ${done?'':'no'}" title="Bấm để đổi trạng thái sắp xếp" onclick="toggleArr('${arrKey(x).replace(/'/g,"\\'")}','${k}',${done})">${icon(ic)} ${{ve:'Vé bay',ks:'Khách sạn',xe:'Xe',visa:'Visa'}[k]} ${done?'✓':'CHƯA XONG'}</button>`}).join('')}</div>
    <div class="muted" style="margin-top:3px">${esc(x.veBay||'')} · ${esc(x.khachSan||'')} · ${esc(x.xe||'')}</div></td>
    <td>${c.nat}</td><td><span class="sup">${c.sup}</span></td></tr>`}).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">Không có nhân sự</td></tr>'}</tbody></table></div></div>`};
  const svcCards=SVC.map(([k,label,ic,sub])=>{const miss=dayEvs.filter(x=>!arrDone(x,k)).length;
